@@ -1,6 +1,6 @@
 ---
 name: diagnosing-macos-disk-cpu-and-memory-usage
-description: "Diagnose macOS disk space, CPU and memory use with bounded read-only scans. Use for what's using my CPU or RAM, high memory pressure, swap growth, large caches, which process is writing to disk (disk filling up fast), or APFS sizes that differ from free space."
+description: "Diagnose macOS disk space, CPU and memory use with bounded read-only scans. Use for what's using my CPU or RAM, high memory pressure, swap growth, large caches, which process is writing to disk (disk filling up fast), or APFS sizes that differ from free space. Also: fans at max speed, load average near 100, a pile of 'Python quit unexpectedly' dialogs."
 ---
 
 # Diagnose macOS resource use
@@ -28,6 +28,9 @@ Read `report.json` and the relevant raw command outputs. Tell the user which mea
 - **Process ownership:** group related workers and compare their commands, parents and age before calling them orphaned. A long-running process or a missing parent is evidence to investigate, not authorization to stop it. Inspect specific PIDs with read-only process/open-file queries when attribution remains unclear; keep that follow-up bounded.
 - **Disk:** distinguish logical file size, `du` allocation and filesystem free space. APFS clones share storage, so summed directory allocations and matching artifacts do not prove how many bytes deletion would free. Never add overlapping roots or parent and child totals together.
 - **Coverage:** permission errors, deadlines and skipped symlinks remain visible. A measured subset is a lower-bound inventory, not the total size of all requested directories. Keep partial stdout and stderr; empty output from an interrupted command is unknown, not zero.
+
+- **Fans at max plus many "Python quit unexpectedly" dialogs:** list crash reports with `ls -t ~/Library/Logs/DiagnosticReports | head` (`Python-<date>.ips`, `"signal":"SIGABRT"`), then rank by CPU with `ps -Ao pid,ppid,pcpu,etime,comm -r | head`. Group the busy rows by parent PID and read the parent's arguments. One case had 24 `python -c "while True: pass"` children under a flaky-test repro script, beside ~10 parallel full test suites, and load near 100. The repro was relaunched by its owner loop within seconds, so killing it once didn't stick; ask its owner to stop the loop, not just the PIDs.
+- **Stopping a process family once the user asks:** preview with options before the pattern, `pgrep -l -U "$USER" -f '<exact pattern>'`, then `kill <pid>` per PID. BSD `pkill` stops reading options at the first pattern, so `pkill -f 'x' -n -U $USER` turns `-n`, `-U` and the user name into extra patterns and can kill unrelated sessions.
 
 S-T: Busy CPU, full RAM and large folders are different measurements. Identify the owner of each before deciding whether anything should change.
 
