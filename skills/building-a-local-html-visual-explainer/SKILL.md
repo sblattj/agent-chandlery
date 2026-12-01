@@ -48,7 +48,7 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 
 ## Taste (from user feedback)
 
-- Hand-draw every diagram; no Mermaid ("this is ugly"). Hand-drawn feel comes from strokes only (an `feTurbulence` filter on boxes, never on text); never handwritten fonts (Comic Sans, Chalkboard, Marker Felt: "looks amateur"). Grep cloned pages for them.
+- Hand-draw every diagram; no Mermaid ("this is ugly"). Small figures: hand-written inline SVG. A board too big to place by hand (10+ boxes, many links): write it in D2 (`d2 --sketch x.d2 x.svg`, ELK or dagre layout, `tooltip:` with file:LINE) and inline the SVG; for a huge board, link a pan/zoom viewer page with the SVG inlined (from file:// a page can't fetch another local file). Hand-drawn feel comes from strokes only (an `feTurbulence` filter on boxes, never on text); never handwritten fonts (Comic Sans, Chalkboard, Marker Felt: "looks amateur"). Grep cloned pages for them.
 - Lead with a concrete example (realistic names, mock before/after panels), then the mechanism; raw SHAs and output go in a closed `<details>`.
 - An `S-T:` plain-language line under jargon-heavy diagrams; enforce the user's banned words with `SKETCH_BANNED_RE`.
 - Local only; publishing needs an explicit ask.
@@ -56,5 +56,6 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 ## Related
 
 - `querying-the-codebase-memory-graph`: callers/callees beyond one call site.
+- `drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer` (if installed): D2 diagrams plus a pan/zoom viewer page.
 - `making-a-narrated-ab-screenshot`: captions real browser captures; this skill draws diagrams.
 - `serving-a-live-call-explainer-page-with-load-more-updates`: a page that grows during a live call (newest-first sections, SSE push behind a load button). Same taste rules: a goal-driven live page shipped with Chalkboard / Marker Felt / Bradley Hand and had to be switched to the system font mid-call.
