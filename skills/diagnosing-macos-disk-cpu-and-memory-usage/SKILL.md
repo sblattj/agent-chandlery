@@ -1,6 +1,6 @@
 ---
 name: diagnosing-macos-disk-cpu-and-memory-usage
-description: "Diagnose macOS disk space, CPU and memory use with bounded read-only scans. Use for what's using my CPU or RAM, high memory pressure, swap growth, large caches, or APFS sizes that differ from free space."
+description: "Diagnose macOS disk space, CPU and memory use with bounded read-only scans. Use for what's using my CPU or RAM, high memory pressure, swap growth, large caches, which process is writing to disk (disk filling up fast), or APFS sizes that differ from free space."
 ---
 
 # Diagnose macOS resource use
@@ -16,6 +16,8 @@ python3 scripts/scan_macos_resource_usage.py --disk-root "$HOME"
 ```
 
 Use an absolute helper path when running from another directory. Narrow `--disk-root` to the area the user asked about; repeat it for distinct roots. Use `--skip-disk` for CPU and memory only. The helper prints the artifact directory and progress, with a default 120-second command budget and 15 seconds per disk partition. `--out`, `--deadline-seconds`, `--per-root-seconds` and `--max-entries` override those limits. Root planning and enumeration check the deadline between filesystem operations; an individual metadata call can still wait on its filesystem.
+
+**Which process is filling the disk?** `python3 -I scripts/top_disk_writers.py [seconds=15] [top=10]` ranks processes by MB/s written (two `proc_pid_rusage` samples). Pair it with `df -k` before and after. `fs_usage` needs root; this doesn't.
 
 Read `report.json` and the relevant raw command outputs. Tell the user which measurements completed, which are partial or unknown, and the largest observed contributors. If a large root times out, narrow the next scan to a specific child; retain the first result instead of repeating the same full traversal.
 
@@ -34,6 +36,8 @@ S-T: Busy CPU, full RAM and large folders are different measurements. Identify t
 - Partition disk scans by immediate child so one dependency tree cannot hide every other result behind a timeout. Include hidden entries, stay on the filesystem and avoid traversing symlink children.
 - Preserve raw output outside repositories. Process arguments and filenames may contain credentials or private data; sanitize any excerpt before sharing it. Never commit diagnostic artifacts with the skill.
 - Stop at the configured deadline and report gaps. Do not install tools, start a model, kill processes, prune Git metadata, remove caches or apply system settings during diagnosis.
+
+- **The rusage struct must be complete** (12-01): a hand-rolled `rusage_info_v2` without the six `child_*` fields read `diskio_written` from the wrong offset, reported a campaign process at about 6 MB/s that was really near zero, and segfaulted (exit 139). Use the shipped script; check any new ctypes struct against `<sys/resource.h>`.
 
 ## Related
 
