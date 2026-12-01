@@ -56,6 +56,6 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 ## Related
 
 - `querying-the-codebase-memory-graph`: callers/callees beyond one call site.
-- `drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer` (if installed): D2 diagrams plus a pan/zoom viewer page.
+- `drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer`: D2 diagrams plus a pan/zoom viewer page.
 - `making-a-narrated-ab-screenshot`: captions real browser captures; this skill draws diagrams.
 - `serving-a-live-call-explainer-page-with-load-more-updates`: a page that grows during a live call (newest-first sections, SSE push behind a load button). Same taste rules: a goal-driven live page shipped with Chalkboard / Marker Felt / Bradley Hand and had to be switched to the system font mid-call.

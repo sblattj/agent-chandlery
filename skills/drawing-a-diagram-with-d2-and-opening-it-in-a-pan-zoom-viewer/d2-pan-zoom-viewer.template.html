@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #f4f5f7; font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #1f2328; }
+  #stage { position: fixed; inset: 0; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #stage.dragging { cursor: grabbing; }
+  #stage > svg { width: 100%; height: 100%; display: block; }
+  #stage a { cursor: pointer; }
+  #bar { position: fixed; top: 10px; left: 10px; display: flex; gap: 6px; align-items: center; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 5px 8px; box-shadow: 0 2px 8px rgba(0,0,0,.08); z-index: 3; }
+  #bar button, #bar label { font: inherit; border: 1px solid #d0d7de; background: #f6f8fa; border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+  #bar button:hover, #bar label:hover { background: #eaeef2; }
+  #zoom { min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+  #name { color: #57606a; max-width: 34vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #help { position: fixed; bottom: 10px; left: 10px; color: #57606a; background: rgba(255,255,255,.85); border-radius: 6px; padding: 4px 8px; z-index: 3; }
+  #tip { position: fixed; pointer-events: none; background: #1f2328; color: #fff; padding: 5px 8px; border-radius: 6px; max-width: 520px; white-space: pre-wrap; display: none; z-index: 5; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+  #mini { position: fixed; right: 10px; bottom: 10px; width: 240px; background: #fff; border: 1px solid #d0d7de; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,.1); overflow: hidden; z-index: 3; cursor: pointer; touch-action: none; }
+  #mini img { display: block; width: 100%; }
+  #mini .vp { position: absolute; border: 2px solid #e8590c; background: rgba(232,89,12,.08); box-sizing: border-box; pointer-events: none; }
+  #drop { position: fixed; inset: 0; background: rgba(9,105,218,.12); border: 4px dashed #0969da; display: none; z-index: 9; align-items: center; justify-content: center; font-size: 22px; color: #0969da; }
+  body.over #drop { display: flex; }
+</style>
+</head>
+<body>
+<div id="stage">__SVG__</div>
+<div id="bar">
+  <button id="fit" title="Fit (0)">Fit</button>
+  <button id="one" title="100% (1)">100%</button>
+  <button id="out" title="Zoom out (-)">&minus;</button>
+  <span id="zoom">100%</span>
+  <button id="in" title="Zoom in (+)">+</button>
+  <label title="Open another SVG">Open SVG<input id="file" type="file" accept=".svg,image/svg+xml" hidden></label>
+  <span id="name">__NAME__</span>
+</div>
+<div id="help">Drag to pan &middot; wheel or pinch to zoom at the cursor &middot; + &minus; 0 1 and arrow keys &middot; drop an SVG anywhere</div>
+<div id="tip"></div>
+<div id="mini"><img alt="minimap"><div class="vp"></div></div>
+<div id="drop">Drop an SVG to open it</div>
+<script>
+(() => {
+  const stage = document.getElementById('stage'), tip = document.getElementById('tip');
+  const mini = document.getElementById('mini'), miniImg = mini.querySelector('img'), miniVp = mini.querySelector('.vp');
+  const zoomEl = document.getElementById('zoom'), nameEl = document.getElementById('name');
+  let svg, full, vb, miniUrl;          // full = the diagram's own viewBox; vb = what is on screen now
+
+  // The SVG stays a live vector: pan and zoom only rewrite its viewBox, so the browser re-draws
+  // the paths at every zoom level (no bitmap scaling, sharp at any zoom).
+  function setup(el, name) {
+    if (svg) svg.remove();
+    svg = el; stage.appendChild(svg);
+    const v = (svg.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    if (v.length === 4 && v.every(isFinite)) full = { x: v[0], y: v[1], w: v[2], h: v[3] };
+    else { const b = svg.getBBox(); full = { x: b.x, y: b.y, w: b.width, h: b.height }; }
+    svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+    svg.removeAttribute('width'); svg.removeAttribute('height');
+    // D2 tooltips are <title> elements: move them to data-tip so our own tooltip shows them at once.
+    for (const t of svg.querySelectorAll('title')) { const p = t.parentElement; if (p && p !== svg) { p.dataset.tip = t.textContent; t.remove(); } }
+    for (const a of svg.querySelectorAll('a')) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); }
+    if (name) { nameEl.textContent = name; document.title = name + ' (pan and zoom)'; }
+    if (miniUrl) URL.revokeObjectURL(miniUrl);
+    miniUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+    miniImg.src = miniUrl;
+    fit();
+  }
+
+  const W = () => stage.clientWidth, H = () => stage.clientHeight;
+  const scale = () => W() / vb.w;     // screen px per diagram unit
+  function apply() {
+    svg.setAttribute('viewBox', `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
+    zoomEl.textContent = Math.round(scale() * 100) + '%';
+    const k = Math.min(240 / full.w, 180 / full.h);   // minimap fits a 240x180 box whatever the diagram's shape
+    mini.style.width = Math.round(full.w * k) + 'px'; mini.style.height = Math.round(full.h * k) + 'px';
+    Object.assign(miniVp.style, { left: (vb.x - full.x) * k + 'px', top: (vb.y - full.y) * k + 'px', width: vb.w * k + 'px', height: vb.h * k + 'px' });
+  }
+  let raf = 0; const draw = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; apply(); }); };
+  function setScale(s, cx, cy) {      // zoom to scale s, keeping screen point (cx, cy) fixed
+    if (!vb) return;
+    s = Math.min(40, Math.max(0.005, s));
+    const px = vb.x + cx / scale(), py = vb.y + cy / scale();
+    vb = { w: W() / s, h: H() / s, x: px - cx / s, y: py - cy / s }; draw();
+  }
+  function fit() {
+    if (!W() || !H()) { vb = null; return; }       // no layout yet (hidden tab): the resize handler fits later
+    const s = Math.min(W() / full.w, H() / full.h) * 0.97;
+    vb = { w: W() / s, h: H() / s, x: 0, y: 0 };
+    vb.x = full.x + full.w / 2 - vb.w / 2; vb.y = full.y + full.h / 2 - vb.h / 2; draw();
+  }
+  const pan = (dx, dy) => { if (!vb) return; vb.x -= dx / scale(); vb.y -= dy / scale(); draw(); };
+  window.addEventListener('resize', () => { if (!W() || !H()) return; if (!vb) return fit(); const s = scale(); vb.w = W() / s; vb.h = H() / s; draw(); });
+
+  // Pointer: drag to pan (with two pointers: pinch). A click that moved more than 4px is a drag, so its link is not followed.
+  const pts = new Map(); let moved = 0, pinch0 = null;
+  stage.addEventListener('pointerdown', e => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); moved = 0;
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = { d: Math.hypot(a.x - b.x, a.y - b.y), s: scale() }; }
+  });
+  window.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId);
+    if (!p) return showTip(e);
+    const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 4) { stage.classList.add('dragging'); tip.style.display = 'none'; if (!stage.hasPointerCapture(e.pointerId)) stage.setPointerCapture(e.pointerId); }
+    if (pts.size === 2 && pinch0) { const [a, b] = [...pts.values()]; setScale(pinch0.s * Math.hypot(a.x - b.x, a.y - b.y) / pinch0.d, (a.x + b.x) / 2, (a.y + b.y) / 2); }
+    else if (moved > 4) pan(dx, dy);
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch0 = null; if (!pts.size) stage.classList.remove('dragging'); };
+  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  stage.addEventListener('click', e => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  stage.addEventListener('wheel', e => {
+    e.preventDefault();
+    const r = stage.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+    setScale(scale() * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  function showTip(e) {
+    const el = e.target.closest && e.target.closest('[data-tip]');
+    if (!el || !stage.contains(el)) { tip.style.display = 'none'; return; }
+    tip.textContent = el.dataset.tip + (el.closest('a') ? '\nclick to open' : '');
+    tip.style.display = 'block';
+    const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 6), y = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 6);
+    tip.style.left = x + 'px'; tip.style.top = y + 'px';
+  }
+  stage.addEventListener('pointerleave', e => {   // a leave reported at a point still inside the window (e.g. a viewport resize) keeps the tip
+    if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= innerWidth - 1 || e.clientY >= innerHeight - 1) tip.style.display = 'none'; });
+  stage.addEventListener('pointerover', e => { if (!pts.size) showTip(e); });
+
+  window.addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT' || e.metaKey || e.ctrlKey) return;
+    const c = [W() / 2, H() / 2], step = 0.12;
+    const k = { '+': () => setScale(scale() * 1.25, ...c), '=': () => setScale(scale() * 1.25, ...c), '-': () => setScale(scale() / 1.25, ...c),
+      '_': () => setScale(scale() / 1.25, ...c), '0': fit, '1': () => setScale(1, ...c),
+      ArrowLeft: () => pan(W() * step, 0), ArrowRight: () => pan(-W() * step, 0), ArrowUp: () => pan(0, H() * step), ArrowDown: () => pan(0, -H() * step) }[e.key];
+    if (k) { e.preventDefault(); k(); }
+  });
+  document.getElementById('fit').onclick = fit;
+  document.getElementById('one').onclick = () => setScale(1, W() / 2, H() / 2);
+  document.getElementById('in').onclick = () => setScale(scale() * 1.25, W() / 2, H() / 2);
+  document.getElementById('out').onclick = () => setScale(scale() / 1.25, W() / 2, H() / 2);
+
+  // Minimap: click or drag to centre the view there.
+  let miniDrag = false;
+  const miniGo = e => { if (!vb) return; const r = mini.getBoundingClientRect(), k = r.width / full.w;
+    vb.x = full.x + (e.clientX - r.left) / k - vb.w / 2; vb.y = full.y + (e.clientY - r.top) / k - vb.h / 2; draw(); };
+  mini.addEventListener('pointerdown', e => { miniDrag = true; mini.setPointerCapture(e.pointerId); miniGo(e); });
+  mini.addEventListener('pointermove', e => { if (miniDrag) miniGo(e); });
+  mini.addEventListener('pointerup', () => { miniDrag = false; });
+
+  // Other SVGs: a file picker and drag-and-drop. Read with FileReader, because fetch() of a file:// URL is blocked in Chromium.
+  function openFile(f) {
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const doc = new DOMParser().parseFromString(rd.result, 'image/svg+xml');
+      const el = doc.documentElement;
+      if (el.nodeName !== 'svg' || doc.querySelector('parsererror')) { alert('Not an SVG: ' + f.name); return; }
+      setup(document.importNode(el, true), f.name);
+    };
+    rd.readAsText(f);
+  }
+  document.getElementById('file').onchange = e => openFile(e.target.files[0]);
+  addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('over'); });
+  addEventListener('dragleave', e => { if (!e.relatedTarget) document.body.classList.remove('over'); });
+  addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('over'); openFile(e.dataTransfer.files[0]); });
+
+  const first = stage.querySelector('svg');
+  if (first) setup(first, null); else { full = { x: 0, y: 0, w: 1, h: 1 }; nameEl.textContent = 'Open or drop an SVG'; }
+  window.__viewer = { get vb() { return { ...vb }; }, scale, fit, setScale, pan };   // for automated checks
+})();
+</script>
+</body>
+</html>
