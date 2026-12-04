@@ -1,6 +1,6 @@
 # agent-chandlery
 
-**35 agent skills and a goal-state loop for Claude Code, Kiro and Codex.** Fan-out with verification, evidence-first PRs, stacked PRs, skill hygiene, and a goal file that keeps an agent working until the job is done with proof.
+**36 agent skills and a goal-state loop for Claude Code, Kiro and Codex.** Fan-out with verification, evidence-first PRs, stacked PRs, skill hygiene, and a goal file that keeps an agent working until the job is done with proof.
 
 A chandlery is the shop that outfits a ship before it sails. This one outfits coding agents: plain `SKILL.md` folders any skills-aware client can load, plus a zero-dependency CLI to install them and run a goal loop.
 
@@ -59,6 +59,7 @@ npx github:sblattj/agent-chandlery goal set "make the test suite pass" --success
 | [`indexing-a-repo-into-codebase-memory`](skills/indexing-a-repo-into-codebase-memory/SKILL.md) (alias `cbm-index`) | Index a repo into that graph the right way: survey, fitted ignore file, full mode. |
 | [`building-a-local-html-visual-explainer`](skills/building-a-local-html-visual-explainer/SKILL.md) (alias `explaining-a-code-concept-from-source`, `explain-code-concept-from-source-with-snippets-and-handdrawn-svg`, `explain-concept`, `sketch-local-html-visual-explainer`, `sketch`) | Explain a code concept from real snippets: a quick text answer with a hand-drawn SVG, or a styled local HTML page linted in light and dark. |
 | [`drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer`](skills/drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer/SKILL.md) | Draw any diagram in D2 (sketch mode, tooltips, links) and wrap the SVG in a self-contained pan/zoom viewer page. |
+| [`drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json`](skills/drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json/SKILL.md) | Generate an editable Excalidraw scene from code, merge it into the excalidraw.com tab over CDP without clobbering hand edits, lint clipped labels, export PNG/SVG (light or dark) with headless WebKit. |
 | [`making-a-narrated-ab-screenshot`](skills/making-a-narrated-ab-screenshot/SKILL.md) (alias `narrated-screenshot`) | A self-explaining A/B screenshot with captions and a verdict. |
 | [`recording-a-narrated-ab-proof-video`](skills/recording-a-narrated-ab-proof-video/SKILL.md) (alias `narrated-ab-video`) | A narrated A/B proof video from recorded browser runs. |
 | [`diffing-web-app-aria-snapshots-a-vs-b`](skills/diffing-web-app-aria-snapshots-a-vs-b/SKILL.md) (alias `cdp-route-snapshots`) | ARIA snapshots of a list of routes through a CDP browser. |
