@@ -5,7 +5,7 @@ description: "Draw an editable Excalidraw diagram on excalidraw.com without the 
 
 ## More triggers
 
-diagram this flow in excalidraw, dark png of the diagram, dark export overwrote the light png, sketch the architecture in excalidraw, redraw it, labels are cut off in excalidraw, how did you draw that, excalidraw export is tiled, Executable doesn't exist webkit
+big picture diagram, how does it all connect, show me all the components, cursive barely legible text, excalidraw like components, diagram this flow in excalidraw, dark png of the diagram, dark export overwrote the light png, sketch the architecture in excalidraw, redraw it, labels are cut off in excalidraw, how did you draw that, excalidraw export is tiled, Executable doesn't exist webkit
 
 # Drawing an Excalidraw diagram in the default browser from generated JSON
 
@@ -39,6 +39,19 @@ Use Excalidraw when someone will hand-edit the canvas afterwards. For a diagram 
 5. **Export.** `bun <S>/export-excalidraw-png.ts <file>.excalidraw <out>.png` (2x scale; a third arg changes it). For a page, embed a vector instead: `bun <S>/export-excalidraw-svg.ts <file>.excalidraw <out>.svg` (fonts inlined, ~150 KB; downsized JPEGs came out blurry). The first run installs playwright and the WebKit build it pins (see below).
 6. **Dark mode.** Add `--dark` to the PNG export and give it its own out path: `bun <S>/export-excalidraw-png.ts x.excalidraw x-dark.png --dark`. The script writes exactly the path you pass, so `x.png --dark` overwrites the light PNG. Add `--theme dark` to the loader for the canvas. In an HTML page, swap by OS theme: `<picture><source media="(prefers-color-scheme: dark)" srcset="x-dark.png"><img src="x.png"></picture>`.
 
+## "How does this all connect?": the big-picture diagram
+
+When the user asks how a system works or connects, draw the whole system first; a diagram of one step in the plan got "start over".
+
+1. **List every component** before drawing: people's computers, code hosts, trackers, pipelines, each cloud piece, sign-in, and where someone reads the result.
+2. **Check each one's state** in code or the live system: live, built but not running, or not built. Never take it from a plan.
+3. **One `k.zone()` per place**, with `k.box()` components inside. Say what a box does in plain words, with the product name in brackets: "Image store (ECR)".
+4. **Label every arrow with what flows over it** ("batches of events", "merged changes"), not "calls" or "uses".
+5. **Show today vs planned** with `k.status.live|built|missing` plus a fill color, and put a legend at the top.
+6. **Check it at the size it will be read.** In an HTML page, embed the SVG, screenshot it in a browser at the normal window width and read every label. Bigger text grows the boxes, so check the arrowheads again after a resize.
+
+In a page, this diagram comes first. Put the plan, tables and asks below it.
+
 ## Why it's built this way (friction mined)
 
 - **Don't fetch the JSON from the page.** `fetch('http://127.0.0.1:8765/')` from excalidraw.com failed with `TypeError: Failed to fetch` (private network access block), even with CORS headers. The loader injects from a local Bun script over the CDP websocket (`Runtime.evaluate`) instead; that also keeps a 77 KB scene out of the chat (passing it through a tool call's args would cost ~25k tokens).
@@ -46,9 +59,9 @@ Use Excalidraw when someone will hand-edit the canvas afterwards. For a diagram 
 - **localStorage is the load path.** excalidraw.com restores `localStorage.excalidraw` (elements array) and `excalidraw-state` (scrollX/scrollY/zoom) on reload. scrollX/Y are the negated scene coordinates of the top-left corner. Clear `selectedElementIds`, or the reloaded canvas comes up with everything selected.
 - **Never clobber.** The user may have edited the canvas by hand. The loader backs up first and merges by id prefix; without a prefix it refuses a non-empty canvas unless `--replace`.
 - **Text widths are stored, not measured.** An estimate that's too small clips labels ("ACTION FD", "RCHESTRATO"); one that's too big makes boxes overlap their neighbors. `box()` grows to fit its text, so position siblings from the previous box's actual `x + width`, not fixed columns.
-- **Font: Comic Shanns, 15% larger by default** (`kit(prefix)` = fontFamily 8 at scale 1.15; `kit(prefix, 5, 1)` for Excalifont at the sizes you pass). Write sizes in the generator as usual (18 for box text, 40 for titles); the kit scales them, and boxes grow to fit. Excalifont was hard to read in dense boxes; Comic Shanns won a rendered comparison of 6 fonts. It is monospaced at 0.55em, so columns align for free. To convert an existing canvas: `bun <S>/convert-scene-font.ts in.excalidraw out.excalidraw` (refits widths, shrinks the font a point where a box is too tight), then load with `--replace` (it backs up first).
+- **Font: Helvetica, 15% larger by default** (`kit(prefix)` = fontFamily 2 at scale 1.15). A user rejected a page over "cursive barely legible text" in its diagram, so the hand-drawn look comes from the strokes only. Don't use Virgil (1), Excalifont (5) or Comic Shanns (8, the old default) unless the user asks; `check-scene-layout.ts` prints `HANDWRITING-FONT` for them. Use 3 (Cascadia) for code and aligned columns. `convert-scene-font.ts` converts to Comic Shanns, so don't use it to fix this: change the generator and rerun.
 - **Resize text by regenerating, never by post-processing the scene.** Scaling fonts in a saved scene and growing boxes in place left bound arrows pointing at old edges and pushed labels onto boxes. Change the size in the generator and rerun it.
-- **Monospace for aligned columns.** Proportional Excalifont can't align a two-column legend; use `fontFamily: 3` and `textAlign: "left"`.
+- **Monospace for aligned columns.** A proportional font can't align a two-column legend; use `fontFamily: 3` and `textAlign: "left"`.
 - **Polyline arrows:** use `k.path` (`roundness: null`), or multi-point arrows render as wobbly curves.
 - **Dark export is baked into the pixels.** excalidraw.com's dark theme is only a CSS filter, `invert(93%) hue-rotate(180deg)`, on the canvas. `exportWithDarkMode` in 0.18's `exportToBlob` returned a light PNG, so `--dark` applies that same filter to each pixel after `exportToCanvas`. The scene file stays light; keep colors in the light palette.
 - **Screenshot export doesn't work.** Resizing the viewport with `Emulation.setDeviceMetricsOverride` and capturing produced a tiled, repeated image with the side panel in it. Importing `@excalidraw/excalidraw` from esm.sh in a background tab hung past 90 s. What worked: Playwright WebKit headless + Excalidraw's own `exportToCanvas` / `exportToSvg` (seconds). Export needs network for esm.sh; `EXCALIDRAW_VERSION` pins the library (default 0.18.0).

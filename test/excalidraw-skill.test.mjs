@@ -47,3 +47,16 @@ k.text("loose", 60, 70, "on top", 16);`));
   assert.match(r.stdout, /OVERLAP t-a x t-b/);
   assert.match(r.stdout, /LABEL-ON-BOX t-loose/);
 });
+
+test("zones are not overlaps, the default font is plain, and handwriting fonts are flagged", { skip: !hasBun && "bun not installed" }, () => {
+  const d = mkdtempSync(join(tmpdir(), "excalidraw-skill-"));
+  const body = `k.zone("z", 20, 20, 600, 260, "Code host");
+k.box("a", 50, 110, 200, 80, "Repo", "#ffec99", 18, k.status.built);`;
+  writeFileSync(join(d, "gen.ts"), gen(body));
+  writeFileSync(join(d, "old.ts"), gen(body).replace('kit("t-")', 'kit("t-", 8)'));
+  const out = join(d, "zone.excalidraw"), old = join(d, "old.excalidraw");
+  assert.equal(bun(["gen.ts", out], d).status, 0);
+  assert.equal(bun(["old.ts", old], d).status, 0);
+  assert.match(bun([join(S, "check-scene-layout.ts"), out], d).stdout, /clean/);
+  assert.match(bun([join(S, "check-scene-layout.ts"), old], d).stdout, /HANDWRITING-FONT/);
+});

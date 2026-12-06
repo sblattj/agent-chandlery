@@ -2,10 +2,11 @@
 //   import { kit } from "<this skill dir>/scene-kit.ts";
 //   const k = kit("n-"); const a = k.box("a", 40, 40, 200, 80, "Hello", "#a5d8ff"); ... await k.save("out.excalidraw");
 // Give each drawing its own id prefix so the loader can replace it without touching others.
-// font: 8 Comic Shanns (default, picked over 5 others in a rendered comparison for readability), 5 Excalifont, 6 Nunito, 3 Cascadia.
+// font: 2 Helvetica (default: handwriting-style labels were hard to read), 6 Nunito, 3 Cascadia for code.
+// Avoid 1 Virgil, 5 Excalifont and 8 Comic Shanns unless asked; check-scene-layout.ts flags them.
 // scale: every font size is multiplied by it (1.15 default: slightly larger text reads better in dense boxes).
 // Boxes grow to fit, so lay siblings out from the previous box's x + width, never fixed columns.
-export function kit(prefix = "d-", font = 8, scale = 1.15) {
+export function kit(prefix = "d-", font = 2, scale = 1.15) {
   const S = (fs: number) => Math.round(fs * scale);
   let seed = Math.floor(Math.random() * 1e6);
   const els: any[] = [];
@@ -44,9 +45,16 @@ export function kit(prefix = "d-", font = 8, scale = 1.15) {
     const e = base({ id, type: "arrow", x: x0, y: y0, width: Math.max(...pts.map(p => p[0])) - Math.min(...pts.map(p => p[0])), height: Math.max(...pts.map(p => p[1])) - Math.min(...pts.map(p => p[1])), points: pts.map(([x, y]) => [x - x0, y - y0]), startBinding: null, endBinding: null, startArrowhead: null, endArrowhead: "arrow", roundness: null, elbowed: false, ...o });
     els.push(e); return e;
   };
+  // Labelled area that holds boxes ("GitHub", "AWS"). Draw it before its boxes; the layout check skips it.
+  const zone = (id: string, x: number, y: number, w: number, h: number, t: string, bg = "#f1f3f5") => {
+    const e = base({ id, type: "rectangle", x, y, width: w, height: h, backgroundColor: bg, strokeColor: "#868e96", strokeWidth: 1, roundness: { type: 3 }, customData: { zone: true } });
+    els.push(e); text(id + "-title", x + 22, y + 14, t, 24); return e;
+  };
+  // Spread into box()/link()/path() options: dashed amber = built but not running, dashed red = not built.
+  const status = { live: {}, built: { strokeStyle: "dashed", strokeColor: "#b35c00" }, missing: { strokeStyle: "dashed", strokeColor: "#c92a2a" } };
   const save = async (path: string) => {
     await Bun.write(path, JSON.stringify({ type: "excalidraw", version: 2, source: "https://excalidraw.com", elements: els, appState: { viewBackgroundColor: "#ffffff", gridSize: null }, files: {} }, null, 2));
     return els.length;
   };
-  return { els, base, tw, text, box, link, path, save };
+  return { els, base, tw, text, box, link, path, zone, status, save };
 }
