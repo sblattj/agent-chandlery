@@ -5,7 +5,7 @@ description: "Explain a code or design concept grounded in real repo code: a qui
 
 ## More triggers
 
-sketch (old name), visualize X locally, sketch-local-html-visual-explainer (old name), explaining-a-code-concept-from-source (old name), explain-concept (old name), explain-code-concept-from-source-with-snippets-and-handdrawn-svg (old name), show me <term> in the code, ELI5 <term>, diagram how <term> flows, draw me <term>, explain this like the last one, create a styled html visual, draw me a comparison, who owns what diagram, html visual of, glossary page with examples from the repo, ownership color legend, labels are clipped, lint the svgs for overlaps, bundle these pages into one shareable html file, this is ugly make it look like this theme
+big picture of how X works, how does it all connect, show me all of the components, cursive barely legible text, sketch (old name), visualize X locally, sketch-local-html-visual-explainer (old name), explaining-a-code-concept-from-source (old name), explain-concept (old name), explain-code-concept-from-source-with-snippets-and-handdrawn-svg (old name), show me <term> in the code, ELI5 <term>, diagram how <term> flows, draw me <term>, explain this like the last one, create a styled html visual, draw me a comparison, who owns what diagram, html visual of, glossary page with examples from the repo, ownership color legend, labels are clipped, lint the svgs for overlaps, bundle these pages into one shareable html file, this is ugly make it look like this theme
 
 # building-a-local-html-visual-explainer
 
@@ -48,8 +48,9 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 
 ## Taste (from user feedback)
 
-- Hand-draw every diagram; no Mermaid ("this is ugly"). Small figures: hand-written inline SVG. A board too big to place by hand (10+ boxes, many links): write it in D2 (`d2 --sketch x.d2 x.svg`, ELK or dagre layout, `tooltip:` with file:LINE) and inline the SVG; for a huge board, link a pan/zoom viewer page with the SVG inlined (from file:// a page can't fetch another local file). Hand-drawn feel comes from strokes only (an `feTurbulence` filter on boxes, never on text); never handwritten fonts (Comic Sans, Chalkboard, Marker Felt: "looks amateur"). Grep cloned pages for them.
-- Lead with a concrete example (realistic names, mock before/after panels), then the mechanism; raw SHAs and output go in a closed `<details>`.
+- Hand-draw every diagram; no Mermaid ("this is ugly"). Small figures: hand-written inline SVG. A board too big to place by hand (10+ boxes, many links): write it in D2 (`d2 --sketch x.d2 x.svg`, ELK or dagre layout, `tooltip:` with file:LINE) and inline the SVG; for a huge board, link a pan/zoom viewer page with the SVG inlined (from file:// a page can't fetch another local file). Hand-drawn feel comes from strokes only (an `feTurbulence` filter on boxes, never on text); never handwritten fonts (Comic Sans, Chalkboard, Marker Felt: "looks amateur"). `sketch.sh check` flags them; run it on every page, hand-written ones too (a page that skipped it shipped Comic Sans labels the user called "barely legible").
+- **"How does this work / connect?" about a whole system: the first thing on the page is one big-picture diagram** with every component (people's computers, code hosts, pipelines, cloud pieces, where the result is read), each arrow labelled with what flows over it, and what exists today vs what is planned in different styles with a legend. The plan and tables go below it. A page that opened with only the next steps got "i need to see all of the components ... start over". For the Excalidraw look, use an Excalidraw scene with a plain font and embed its SVG.
+- For anything narrower, lead with a concrete example (realistic names, mock before/after panels), then the mechanism; raw SHAs and output go in a closed `<details>`.
 - An `S-T:` plain-language line under jargon-heavy diagrams; enforce the user's banned words with `SKETCH_BANNED_RE`.
 - Local only; publishing needs an explicit ask.
 

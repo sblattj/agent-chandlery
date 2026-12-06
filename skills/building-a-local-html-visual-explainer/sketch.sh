@@ -27,6 +27,9 @@ check)
   warn() { echo "WARN: $*"; fail=1; }
   # optional house-style check: SKETCH_BANNED_RE='regex' flags lines matching it (e.g. words or characters you avoid)
   if [[ -n "${SKETCH_BANNED_RE:-}" ]]; then n=$(grep -cE "$SKETCH_BANNED_RE" "$f" || true); [[ "$n" == 0 ]] || warn "$n line(s) match SKETCH_BANNED_RE"; fi
+  # the hand-drawn look comes from strokes, never from the lettering
+  hw=$(grep -oiE 'comic (sans|shanns|neue)|chalkboard|marker felt|bradley hand|excalifont|virgil|font(-family)?[^;>]*cursive' "$f" | sort -fu | paste -sd, - || true)
+  [[ -z "$hw" ]] || warn "handwriting font ($hw): use a plain sans-serif for all text, SVG labels included"
   grep -q '<title>' "$f" || warn "missing <title>"
   grep -q 'prefers-color-scheme: dark' "$f" || warn "no dark palette"
   # Navigation links may cite sources; resources loaded by the page must stay local.
