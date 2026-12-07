@@ -66,6 +66,7 @@ Use the [official cross-session messaging documentation](https://code.claude.com
 - **Harness idle notices are cut off** mid-question: "Go on both?" needed a follow-up message to learn it meant one ticket's PR plus another ticket's deprecation.
 - **The peer reads the first line only** in its preview: put the ask there, not a greeting.
 - **Peers ask the user in their own session too.** A peer held a ticket until the user answered it directly, which is correct; the relay is a heads-up, and saying "relayed by" keeps that clear.
+- **`fleet send LANE --text-file F` sends those words, not the file** (tmux-agent-fleet-kit): everything after the lane name is the message. Use `fleet send LANE "$(cat F)"`.
 - Cross-session messages wait in the peer's inbox until its next tool round; don't poll `ListAgents`, use `notify_when_idle`.
 
 ## Related
