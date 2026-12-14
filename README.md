@@ -128,7 +128,7 @@ The design comes from [opencode-goal-pro-max-complete-plugin](https://github.com
 
 ```bash
 node --test test/*.test.mjs
-node scripts/scrub-check.mjs        # public-repo leak gate: home paths, tracker ids, emails, tokens
+node scripts/scrub-check.mjs        # public-repo leak gate: home paths, tracker ids, emails, tokens; plus your local term list (SCRUB_EXTRA, SCRUB_BLOCKLIST or ~/.config/scrub/blocklist.txt), whose hits print file:line, never the term
 ```
 
 Node 18 or newer, no dependencies. Each skill is a folder with a `SKILL.md` whose frontmatter `name` matches the folder and whose `description` stays under 600 characters, because every description sits in every session's context.
