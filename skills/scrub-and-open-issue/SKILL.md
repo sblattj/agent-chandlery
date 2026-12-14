@@ -52,7 +52,11 @@ Then run the linter and fix every hit. Re-run until it exits clean:
 ```bash
 python3 ${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/leak_lint.py "$D/title.txt" "$D/body.md"
 ```
-A hit is a line + label + the matched text. Reword to remove it (the linter is intentionally aggressive; some hits are false positives you can confirm are harmless, but every real identifier must go). Terms come from two files. `reference/denylist.txt` holds generic, shareable patterns (ticket-id shapes). Employer, teammate and internal-repo terms live in the local-only blocklist `~/.config/scrub/blocklist.txt` (override with `$SCRUB_BLOCKLIST`), one term or `re:regex` per line. That file is never committed anywhere, dotfiles included. Add new terms there when the user names more things to scrub. If it is missing the linter warns and runs only the built-in and generic checks, so create it before trusting a clean result.
+A hit is a line + label + the matched text. Reword to remove it (the linter is intentionally aggressive; some hits are false positives you can confirm are harmless, but every real identifier must go). Terms come from two files. `reference/denylist.txt` holds generic, shareable patterns (ticket-id shapes). Employer, teammate and internal-repo terms live in the local-only blocklist `~/.config/scrub/blocklist.txt` (override with `$SCRUB_BLOCKLIST`, chmod 600). That file is never committed anywhere, dotfiles included. Add new terms there when the user names more things to scrub. If it is missing the linter warns and runs only the built-in and generic checks, so create it before trusting a clean result.
+
+List format, one entry per line: `# comment`, `re:<regex>` (case-insensitive, a substring unless the regex has `\b`; use `(?-i:...)` for a case-sensitive token), a bare literal (word-bounded where it starts or ends with a word character), or `allow:<regex>` (a hit that falls inside an allow match is not a hit: use it for a known false positive such as a math constant, not to switch a term off). A blocklist hit prints `[blocklist line N]`, never the term, so the private list never lands in a transcript, log or issue; open the list locally to see which term line N is. Never paste a term from it into a message.
+
+The same list feeds other readers with the same rules: a public repo's privacy test can read it, and for a lane's diff or commits before a push run `scrub-check <git range|file|->` if your setup has that helper (it prints `path:line (list line N)` and exits 1 on a hit, 0 when clean, and checks commit messages in a range too).
 
 ### 3. Confirm the author gate (dry run)
 ```bash
@@ -130,4 +134,4 @@ Evidence tables from real data (transcripts, replays) leak through the data itse
 ## Notes
 - The script never switches your active gh account. It uses `gh auth token --user <login>` to file under one account for that single command only.
 - Blocked authoring accounts (never allowed to file, push or open PRs) are read from `reference/blocked-authors.txt` (shareable, usually empty) plus the local-only `~/.config/scrub/blocked-authors.txt` (override `$SCRUB_BLOCKED_AUTHORS`), which holds the work account. If the local file is missing the scripts warn and only the owner gate applies.
-- Local-only files under `~/.config/scrub/` (`blocklist.txt`, `blocked-authors.txt`, `blocked-email-domains.txt`) carry the employer-specific literals. Never copy their contents into this skill or any repo.
+- Local-only files under `~/.config/scrub/` (`blocklist.txt`, `blocked-authors.txt`, `blocked-email-domains.txt`) carry the employer-specific literals. Never copy their contents into this skill, any repo, a message or a report; report counts or list line numbers instead.

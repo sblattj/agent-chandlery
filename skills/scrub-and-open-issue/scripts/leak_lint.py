@@ -12,7 +12,9 @@ Patterns come from three places:
   - reference/denylist.txt next to this script (generic, shareable)
   - the local-only blocklist ~/.config/scrub/blocklist.txt (or $SCRUB_BLOCKLIST)
     holding employer/teammate/internal terms. It is never committed. If it is
-    missing the linter warns and runs without it.
+    missing the linter warns and runs without it. A blocklist hit prints the
+    list's line number, never the term. 'allow:<regex>' lines in either list
+    clear a hit that falls inside an allow match.
 """
 from __future__ import annotations
 import argparse
@@ -42,33 +44,44 @@ BUILTIN = [
 ]
 
 
-def load_denylist(path: pathlib.Path):
-    pats = []
+def load_denylist(path: pathlib.Path, label: str = "denylist"):
+    """(patterns, allows). One entry per line: '# comment', 're:<regex>' (case-insensitive), a bare literal
+    (word-bounded at a word char), 'allow:<regex>' (a hit inside an allow match is not a hit). For the local
+    blocklist the label carries the list's line number, so a hit never needs to quote the private term."""
+    pats, allows = [], []
     if not path.exists():
-        return pats
-    for raw in path.read_text(encoding="utf-8").splitlines():
+        return pats, allows
+    for n, raw in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         line = raw.strip()
         if not line or line.startswith("#"):
             continue
-        if line.startswith("re:"):
-            try:
-                pats.append(("denylist", re.compile(line[3:].strip(), re.I)))
-            except re.error as e:
-                print(f"warning: bad regex in denylist: {line!r}: {e}", file=sys.stderr)
+        lab = f"{label} line {n}" if label == "blocklist" else label
+        try:
+            if line.startswith("allow:"):
+                allows.append(re.compile(line[6:].strip(), re.I))
+                continue
+            if line.startswith("re:"):
+                pats.append((lab, re.compile(line[3:].strip(), re.I)))
+                continue
+        except re.error as e:
+            print(f"warning: bad regex in {label} line {n}: {e}", file=sys.stderr)
             continue
         esc = re.escape(line)
         lb = r"\b" if (line[:1].isalnum() or line[:1] == "_") else ""
         rb = r"\b" if (line[-1:].isalnum() or line[-1:] == "_") else ""
-        pats.append(("denylist", re.compile(lb + esc + rb, re.I)))
-    return pats
+        pats.append((lab, re.compile(lb + esc + rb, re.I)))
+    return pats, allows
 
 
-def scan(text: str, patterns):
+def scan(text: str, patterns, allows=()):
     seen = set()
     hits = []
     for lineno, line in enumerate(text.splitlines(), 1):
+        spans = [m.span() for a in allows for m in a.finditer(line)]
         for label, rx in patterns:
             for m in rx.finditer(line):
+                if any(s <= m.start() and m.end() <= e for s, e in spans):
+                    continue
                 frag = m.group(0)
                 key = (lineno, label, frag)
                 if key in seen:
@@ -88,19 +101,24 @@ def main() -> int:
     blocklist = pathlib.Path(args.blocklist).expanduser()
     if not blocklist.exists():
         print(f"warning: local blocklist not found at {blocklist}; employer/teammate "
-              "terms are NOT being checked. Create it (one term or re:regex per line) "
+              "terms are NOT being checked. Create it (one term, re:regex or allow:regex per line) "
               "or set SCRUB_BLOCKLIST.", file=sys.stderr)
-    patterns = (BUILTIN + load_denylist(pathlib.Path(args.denylist))
-                + load_denylist(blocklist))
+    deny, deny_allow = load_denylist(pathlib.Path(args.denylist))
+    block, block_allow = load_denylist(blocklist, "blocklist")
+    patterns = BUILTIN + deny + block
+    allows = deny_allow + block_allow
     total = 0
     for f in args.files:
         p = pathlib.Path(f)
         if not p.exists():
             print(f"error: no such file: {f}", file=sys.stderr)
             return 2
-        hits = scan(p.read_text(encoding="utf-8"), patterns)
+        hits = scan(p.read_text(encoding="utf-8"), patterns, allows)
         for lineno, label, frag in hits:
-            print(f'{f}:{lineno} [{label}] "{frag}"')
+            if label.startswith("blocklist"):  # never echo a private term into a transcript or log
+                print(f"{f}:{lineno} [{label}]")
+            else:
+                print(f'{f}:{lineno} [{label}] "{frag}"')
         total += len(hits)
 
     if total:
