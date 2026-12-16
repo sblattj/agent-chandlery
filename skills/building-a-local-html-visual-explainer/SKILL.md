@@ -18,7 +18,7 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 1. Bridge the prose name to code identifiers (read-only): `$S/find-concept.sh "<term>" [code_root] [docs_root] [-a codeAlias ...]`. Roots: args, else `CODE_ROOT` / `DOCS_ROOT`, else the cwd repo and its `docs/`; the user's agent instructions may name defaults. Env: `MAX`, `BRIDGE_MAX`, `INCLUDE_TESTS=1`.
 2. Read the top definition file and the one call site that enforces it.
 3. Answer tight: one-line definition, why it exists, the exact snippet with `path:line` and the short SHA the script printed, a 3-6 step flow naming real classes, guards (only if in code), an `S-T:` line, then a closing question offering the next step (tests, run it live, page mode).
-4. Diagram only for 3+ actors, an async hop or a branch: a self-contained `.svg` with inline styles, real class names as labels, about 10 elements, same taste rules as below. Save it at `$S/sketch.sh path <slug> [topic]` with `.html` swapped for `.svg`, print the path, and keep the numbered flow in the text. Reuse diagram sources (d2, PlantUML, mermaid) already in the docs for actors and order.
+4. Diagram only for 3+ actors, an async hop or a branch: a self-contained `.svg` with inline styles, real class names as labels, about 10 elements, same taste rules as below. Save it at `$S/sketch.sh path <slug> [topic]` with `.html` swapped for `.svg`, print the path, and keep the numbered flow in the text. Reuse diagram sources already in the docs (PlantUML, mermaid, `.excalidraw`) for actors and order. Bigger than about 10 elements: draw it in Excalidraw instead (`drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json`) and keep the `.excalidraw` file next to the SVG.
 
 ## Page mode
 
@@ -48,7 +48,7 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 
 ## Taste (from user feedback)
 
-- Hand-draw every diagram; no Mermaid ("this is ugly"). Small figures: hand-written inline SVG. A board too big to place by hand (10+ boxes, many links): write it in D2 (`d2 --sketch x.d2 x.svg`, ELK or dagre layout, `tooltip:` with file:LINE) and inline the SVG; for a huge board, link a pan/zoom viewer page with the SVG inlined (from file:// a page can't fetch another local file). Hand-drawn feel comes from strokes only (an `feTurbulence` filter on boxes, never on text); never handwritten fonts (Comic Sans, Chalkboard, Marker Felt: "looks amateur"). `sketch.sh check` flags them; run it on every page, hand-written ones too (a page that skipped it shipped Comic Sans labels the user called "barely legible").
+- Hand-draw every diagram; no Mermaid ("this is ugly"). Small figures: hand-written inline SVG. A board too big to place by hand (10+ boxes, many links): draw it in Excalidraw (`drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json`), keep the editable `.excalidraw` file, and inline its SVG export. Hand-drawn feel comes from strokes only (an `feTurbulence` filter on boxes, never on text); never handwritten fonts (Comic Sans, Chalkboard, Marker Felt: "looks amateur"). `sketch.sh check` flags them; run it on every page, hand-written ones too (a page that skipped it shipped Comic Sans labels the user called "barely legible").
 - **"How does this work / connect?" about a whole system: the first thing on the page is one big-picture diagram** with every component (people's computers, code hosts, pipelines, cloud pieces, where the result is read), each arrow labelled with what flows over it, and what exists today vs what is planned in different styles with a legend. The plan and tables go below it. A page that opened with only the next steps got "i need to see all of the components ... start over". For the Excalidraw look, use an Excalidraw scene with a plain font and embed its SVG.
 - For anything narrower, lead with a concrete example (realistic names, mock before/after panels), then the mechanism; raw SHAs and output go in a closed `<details>`.
 - An `S-T:` plain-language line under jargon-heavy diagrams; enforce the user's banned words with `SKETCH_BANNED_RE`.
@@ -57,6 +57,6 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 ## Related
 
 - `querying-the-codebase-memory-graph`: callers/callees beyond one call site.
-- `drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer`: D2 diagrams plus a pan/zoom viewer page.
+- `drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json`: the default for any diagram bigger than a small inline SVG; editable, exports SVG for the page.
 - `making-a-narrated-ab-screenshot`: captions real browser captures; this skill draws diagrams.
 - `serving-a-live-call-explainer-page-with-load-more-updates`: a page that grows during a live call (newest-first sections, SSE push behind a load button). Same taste rules: a goal-driven live page shipped with Chalkboard / Marker Felt / Bradley Hand and had to be switched to the system font mid-call.

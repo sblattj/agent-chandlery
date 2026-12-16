@@ -1,11 +1,11 @@
 ---
 name: drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json
-description: "Draw an editable Excalidraw diagram on excalidraw.com without the mouse: generate the scene JSON with a Bun script, inject it over CDP into the tab's localStorage (merge, never clobber), check for clipped labels, export PNG or SVG with headless WebKit. Triggers on: open excalidraw and draw, draw this in excalidraw, excalidraw diagram of the phases, add a new design below in excalidraw, I can't see the excalidraw, save the excalidraw as an image, export excalidraw png."
+description: "Default way to draw any diagram (architecture, flow, sequence, who-talks-to-whom): an editable Excalidraw diagram on excalidraw.com, drawn without the mouse: generate the scene JSON with a Bun script, inject it over CDP into the tab's localStorage (merge, never clobber), check for clipped labels, export PNG or SVG with headless WebKit. Triggers on: open excalidraw and draw, draw this in excalidraw, excalidraw diagram of the phases, add a new design below in excalidraw, I can't see the excalidraw, save the excalidraw as an image, export excalidraw png."
 ---
 
 ## More triggers
 
-big picture diagram, how does it all connect, show me all the components, cursive barely legible text, excalidraw like components, diagram this flow in excalidraw, dark png of the diagram, dark export overwrote the light png, sketch the architecture in excalidraw, redraw it, labels are cut off in excalidraw, how did you draw that, excalidraw export is tiled, Executable doesn't exist webkit
+draw a diagram, diagram this, architecture diagram, flow diagram, sequence diagram, big picture diagram, how does it all connect, show me all the components, cursive barely legible text, excalidraw like components, diagram this flow in excalidraw, dark png of the diagram, dark export overwrote the light png, sketch the architecture in excalidraw, redraw it, labels are cut off in excalidraw, how did you draw that, excalidraw export is tiled, Executable doesn't exist webkit
 
 # Drawing an Excalidraw diagram in the default browser from generated JSON
 
@@ -17,7 +17,7 @@ Produces a hand-drawn diagram on excalidraw.com (boxes with bound arrows that fo
 
 Needs [Bun](https://bun.sh). Loading needs a Chromium-family browser with remote debugging on (`--remote-debugging-port=9222`; another port via `CDP_PORT`). Export needs no browser of yours: it downloads its own headless WebKit on first run.
 
-Use Excalidraw when someone will hand-edit the canvas afterwards. For a diagram that's only looked at, `drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer` is quicker.
+This is the default for every diagram, including ones that are only looked at: keep the `.excalidraw` file so anyone can edit it later, and embed the SVG export (step 5) in a page.
 
 ## Do this
 
@@ -71,5 +71,4 @@ In a page, this diagram comes first. Put the plan, tables and asks below it.
 
 ## Related
 
-- `drawing-a-diagram-with-d2-and-opening-it-in-a-pan-zoom-viewer`: the default for diagrams nobody hand-edits.
 - `building-a-local-html-visual-explainer`: an HTML page with hand-drawn SVG instead of an editable canvas.
