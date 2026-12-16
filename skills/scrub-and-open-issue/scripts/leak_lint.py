@@ -14,7 +14,9 @@ Patterns come from three places:
     holding employer/teammate/internal terms. It is never committed. If it is
     missing the linter warns and runs without it. A blocklist hit prints the
     list's line number, never the term. 'allow:<regex>' lines in either list
-    clear a hit that falls inside an allow match.
+    clear a hit that falls inside an allow match. An entry that can match
+    fewer than 3 chars is skipped with a 'SHORT <list> line N' warning that
+    never prints the entry, so a short term can't flag ordinary text.
 """
 from __future__ import annotations
 import argparse
@@ -22,6 +24,13 @@ import os
 import pathlib
 import re
 import sys
+
+try:
+    import re._parser as _sre_parse
+except ImportError:  # Python < 3.11
+    import sre_parse as _sre_parse
+
+MIN_WIDTH = 3  # list entries that can match fewer chars are refused
 
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_DENYLIST = HERE.parent / "reference" / "denylist.txt"
@@ -61,15 +70,19 @@ def load_denylist(path: pathlib.Path, label: str = "denylist"):
                 allows.append(re.compile(line[6:].strip(), re.I))
                 continue
             if line.startswith("re:"):
-                pats.append((lab, re.compile(line[3:].strip(), re.I)))
-                continue
+                pat = line[3:].strip()
+            else:
+                lb = r"\b" if (line[:1].isalnum() or line[:1] == "_") else ""
+                rb = r"\b" if (line[-1:].isalnum() or line[-1:] == "_") else ""
+                pat = lb + re.escape(line) + rb
+            rx = re.compile(pat, re.I)
         except re.error as e:
             print(f"warning: bad regex in {label} line {n}: {e}", file=sys.stderr)
             continue
-        esc = re.escape(line)
-        lb = r"\b" if (line[:1].isalnum() or line[:1] == "_") else ""
-        rb = r"\b" if (line[-1:].isalnum() or line[-1:] == "_") else ""
-        pats.append((lab, re.compile(lb + esc + rb, re.I)))
+        if _sre_parse.parse(pat).getwidth()[0] < MIN_WIDTH:
+            print(f"warning: SHORT {label} line {n}: can match fewer than {MIN_WIDTH} chars, skipped", file=sys.stderr)
+            continue
+        pats.append((lab, rx))
     return pats, allows
 
 
