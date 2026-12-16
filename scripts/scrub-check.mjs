@@ -4,7 +4,8 @@
 // SCRUB_EXTRA, else SCRUB_BLOCKLIST, else ~/.config/scrub/blocklist.txt when it exists. Same format as
 // leak_lint.py and the scrub-check helper: # comment, re:<regex> (case-insensitive, (?-i:...) allowed),
 // a bare literal (word-bounded at word-char ends), allow:<regex> (a hit inside an allow match is not a hit).
-// A list hit prints file:line (list line N), never the term.
+// A list hit prints file:line (list line N), never the term. An entry that can match fewer than 3 chars is
+// skipped with a stderr 'SHORT list line N' warning that never prints it.
 import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join, relative } from "node:path";
 import { homedir } from "node:os";
@@ -26,6 +27,76 @@ function compile(src, n, bad) {
     bad.push(n); return null;
   }
 }
+// Shortest string a regex source can match, as Python's sre getwidth()[0] counts it: anchors, \b and lookarounds
+// are zero-width, a backreference counts its group. A list entry under MIN_WIDTH is skipped (min 3, as in
+// leak_lint.py and the scrub-check helper), so a 2-letter term can't flag ordinary text.
+const MIN_WIDTH = 3;
+function minWidth(src) {
+  let i = 0, ngroup = 0;
+  const groups = {};
+  const alt = () => {
+    let best = seq();
+    while (src[i] === "|") { i++; best = Math.min(best, seq()); }
+    return best;
+  };
+  const seq = () => {
+    let w = 0;
+    while (i < src.length && src[i] !== "|" && src[i] !== ")") {
+      let a = atom();
+      const q = src[i];
+      if (q === "*" || q === "?") { a = 0; i++; }
+      else if (q === "+") { i++; }
+      else if (q === "{") {
+        const m = /^\{(\d+)(,\d*)?\}/.exec(src.slice(i));
+        if (m) { a *= Number(m[1]); i += m[0].length; }
+      }
+      if (src[i] === "?" && /[*+?}]/.test(src[i - 1] || "")) i++; // lazy
+      w += a;
+    }
+    return w;
+  };
+  const atom = () => {
+    const c = src[i];
+    if (c === "(") {
+      i++;
+      let zero = false, id = null;
+      if (src[i] !== "?") id = String(++ngroup);
+      else {
+        const look = /^\?(=|!|<=|<!)/.exec(src.slice(i));
+        const named = /^\?<[A-Za-z_$][\w$]*>/.exec(src.slice(i));
+        const mods = /^\?[a-zA-Z]*(-[a-zA-Z]*)?:/.exec(src.slice(i));
+        if (look) { zero = true; i += look[0].length; }
+        else if (named) { id = String(++ngroup); groups["<" + named[0].slice(2, -1)] = id; i += named[0].length; }
+        else if (mods) i += mods[0].length;
+      }
+      const w = alt();
+      i++; // ")"
+      if (id) groups[id] = w;
+      return zero ? 0 : w;
+    }
+    if (c === "[") {
+      i++;
+      if (src[i] === "^") i++;
+      if (src[i] === "]") i++;
+      while (i < src.length && src[i] !== "]") i += src[i] === "\\" ? 2 : 1;
+      i++;
+      return 1;
+    }
+    if (c === "^" || c === "$") { i++; return 0; }
+    if (c === "\\") {
+      const n = src[i + 1];
+      if (n === "b" || n === "B") { i += 2; return 0; }
+      if (/[1-9]/.test(n)) { const m = /^\\(\d+)/.exec(src.slice(i)); i += m[0].length; return groups[m[1]] || 0; }
+      if (n === "k" && src[i + 2] === "<") { const e = src.indexOf(">", i); const id = groups[src.slice(i + 2, e)]; i = e + 1; return groups[id] || 0; }
+      const m = /^\\(x[0-9a-fA-F]{2}|u\{[0-9a-fA-F]+\}|u[0-9a-fA-F]{4}|c[A-Za-z]|[pP]\{[^}]*\}|.)/su.exec(src.slice(i));
+      i += m ? m[0].length : 1;
+      return 1;
+    }
+    i += String.fromCodePoint(src.codePointAt(i)).length;
+    return 1;
+  };
+  return alt();
+}
 const LIST = process.env.SCRUB_EXTRA || process.env.SCRUB_BLOCKLIST || join(homedir(), ".config", "scrub", "blocklist.txt");
 const TERMS = [], ALLOWS = [], BAD = [];
 if (existsSync(LIST)) {
@@ -35,7 +106,9 @@ if (existsSync(LIST)) {
     if (l.startsWith("allow:")) { const r = compile(l.slice(6).trim(), n, BAD); if (r) ALLOWS.push(r); return; }
     let src = l.startsWith("re:") ? l.slice(3).trim() : l.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     if (!l.startsWith("re:")) src = (/^\w/.test(l) ? "\\b" : "") + src + (/\w$/.test(l) ? "\\b" : "");
-    const r = compile(src, n, BAD); if (r) TERMS.push([n, r]);
+    const r = compile(src, n, BAD);
+    if (r && minWidth(src) < MIN_WIDTH) console.error(`SHORT list line ${n}: can match fewer than ${MIN_WIDTH} chars, skipped`);
+    else if (r) TERMS.push([n, r]);
   });
 }
 const listHits = (line) => {
