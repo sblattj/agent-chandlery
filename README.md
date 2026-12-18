@@ -1,6 +1,6 @@
 # agent-chandlery
 
-**36 agent skills and a goal-state loop for Claude Code, Kiro and Codex.** Fan-out with verification, evidence-first PRs, stacked PRs, skill hygiene, and a goal file that keeps an agent working until the job is done with proof.
+**42 agent skills and a goal-state loop for Claude Code, Kiro and Codex.** Fan-out with verification, evidence-first PRs, stacked PRs, skill hygiene, and a goal file that keeps an agent working until the job is done with proof.
 
 A chandlery is the shop that outfits a ship before it sails. This one outfits coding agents: plain `SKILL.md` folders any skills-aware client can load, plus a zero-dependency CLI to install them and run a goal loop.
 
@@ -23,6 +23,23 @@ npx github:sblattj/agent-chandlery goal set "make the test suite pass" --success
 | [`writing-an-orchestrator-fan-out-prompt`](skills/writing-an-orchestrator-fan-out-prompt/SKILL.md) (alias `swarm-prompt`) | Write a ready-to-hand-off fan-out prompt for an orchestrator agent. |
 | [`fitting-a-50-plus-task-fan-out-under-workflow-limits`](skills/fitting-a-50-plus-task-fan-out-under-workflow-limits/SKILL.md) (alias `swarm-unit-pack`) | Pack a 50+ unit fan-out into per-unit files so the workflow args stay small. |
 | [`reading-overflowed-tool-output`](skills/reading-overflowed-tool-output/SKILL.md) (alias `big-tool-result`) | Read a tool result or workflow output that overflowed the context. |
+
+**Working standards and seat orchestration**
+
+| Skill | What it does |
+|---|---|
+| [`boil-the-ocean`](skills/boil-the-ocean/SKILL.md) | The default working standard: finish the whole job (real fixes, tests, docs, loose threads) and back every completion claim with Claim / Evidence / Verdict. |
+| [`ask-me`](skills/ask-me/SKILL.md) | End a turn with multiple-choice next steps, evidence first, instead of just stopping. |
+| [`writing-seat-briefs`](skills/writing-seat-briefs/SKILL.md) | The checklist for subagent (seat) briefs: cited facts, timeouts, check design, gated commands, output paths, worktree traps; one rule file per topic. |
+| [`orchestrating-agent-seats`](skills/orchestrating-agent-seats/SKILL.md) | Dispatch, size, sequence and verify parallel subagents: result channels, commit-hook traps, reading a seat's report. |
+| [`authoring-workflow-scripts`](skills/authoring-workflow-scripts/SKILL.md) | Write Claude Code workflow scripts: agent() schemas, fan-out limits, structured results. |
+
+**Browser and HTML**
+
+| Skill | What it does |
+|---|---|
+| [`cdp-toolkit-recipes`](skills/cdp-toolkit-recipes/SKILL.md) | Recipes for driving a real browser with cdp-toolkit: forms, logins and secrets, uploads, tabs, network, screenshots, and checking a submit really worked. |
+| [`build-single-file-html`](skills/build-single-file-html/SKILL.md) | Build one self-contained HTML file (inline CSS, JS and assets) that opens anywhere. |
 
 **Pull requests**
 

@@ -1,0 +1,4 @@
+## Rule 20: A review brief names what is deliberately deferred
+
+**A REVIEWER GRADES EVERY ABSENCE AS A DEFECT UNLESS THE BRIEF SAYS IT IS SOMEONE ELSE'S STEP.** Measured 2026-10-01 (prxref, first review round of 0.30.1, 9 reviewer seats). The brief did not say that CHANGELOG.md is written by the release step, so the reviewers reported "CHANGELOG missing" in 9 of 9 reviews (handoff count), and 5 queue rows named the ambiguity as their friction (*"could not tell whether its absence is a defect or a later release step"*). Each reviewer spent calls on it and hedged its grade. Add one line to every review or audit brief: `Deferred, do not report: <CHANGELOG / version bump / docs page / release notes>, owned by <step>.` Also give each reviewer its task files by exact name. `grep -l '67'` over task JSONs matched unrelated tasks through line numbers in 3 of the 9 seats.
+
