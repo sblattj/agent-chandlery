@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The Excalidraw and narrated A/B video skills install on Bun 1.3 again. Their `bun.lock` files used `lockfileVersion` 2, which only Bun 1.4 and later can read; version 1 works on both.
+
 ## 0.1.0 (2026-12-18)
 
 First tagged release: 42 skills under `skills/`, the link manifest, and the scrub check.
