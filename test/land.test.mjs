@@ -43,9 +43,14 @@ const threads = () => (sc.threads || [])
   .filter((t) => (t.from || 1) <= st.reads)
   .map((t) => ({ id: t.id, isResolved: !!t.isResolved || st.resolved.includes(t.id), isOutdated: !!t.isOutdated,
     comments: t.comments.filter((c) => (c.from || 1) <= st.reads).map((c, n) => ({ databaseId: c.id, url: "https://github.com/o/r/pull/1#discussion_r" + c.id, body: c.text, bodyText: c.text, author: { login: c.by } })) }));
-const view = () => ({ state: st.merged ? "MERGED" : "OPEN", isDraft: !!sc.draft, mergeable: sc.mergeable || "MERGEABLE",
+const view = () => {
+  if (st.armed && sc.viewFailsWhenArmed) process.exit(1);
+  if (st.armed && sc.mergesOnView && (st.armedViews = (st.armedViews || 0) + 1) >= sc.mergesOnView) st.merged = true;
+  save();
+  return { state: st.merged ? "MERGED" : "OPEN", isDraft: !!sc.draft, mergeable: sc.mergeable || "MERGEABLE",
   mergeStateStatus: sc.mergeState || "CLEAN", reviewDecision: "APPROVED", headRefOid: "abc", baseRefName: "main",
-  autoMergeRequest: st.armed || sc.preArmed ? {} : null, author: { login: "me" }, mergeCommit: { oid: "def" }, statusCheckRollup: [] });
+  autoMergeRequest: st.armed || sc.preArmed ? {} : null, author: { login: "me" }, mergeCommit: { oid: "def" }, statusCheckRollup: [] };
+};
 
 if (is("repo", "view")) out({ nameWithOwner: "o/r" });
 else if (is("pr", "view")) out(view());
@@ -53,9 +58,14 @@ else if (is("pr", "update-branch")) out("updated");
 else if (is("pr", "merge")) {
   if (argv.includes("--disable-auto")) { st.armed = false; save(); }
   else if (argv.includes("--auto")) { st.armed = true; save(); }
+  else if (sc.mergeQueue) { st.armed = true; st.queued = true; save(); }
   else if (sc.refuseDirect) { st.refused = true; save(); process.exit(1); }
   else { st.merged = true; save(); }
 } else if (is("api", "user")) out({ login: "me" });
+else if (is("api", "graphql") && query.includes("unresolveReviewThread")) {
+  st.resolved = st.resolved.filter((id) => id !== /threadId:"([^"]+)"/.exec(query)[1]); save(); out({ data: {} });
+} else if (is("api", "graphql") && query.includes("dequeuePullRequest")) { st.queued = false; save(); out({ data: {} }); }
+else if (is("api", "graphql") && query.includes("isInMergeQueue")) out({ data: { repository: { pullRequest: { id: "PR_x", isInMergeQueue: !!st.queued } } } });
 else if (is("api", "graphql") && query.includes("resolveReviewThread")) {
   st.resolved.push(/threadId:"([^"]+)"/.exec(query)[1]); save(); out({ data: {} });
 } else if (is("api", "graphql")) {
@@ -76,9 +86,13 @@ else if (is("api", "graphql") && query.includes("resolveReviewThread")) {
   } else {
     const all = threads().map((t) => ({ ...t, comments: slice(t.comments, sc.commentPage || 100) }));
     // The script of 0.1.0 asks with --jq and reads only the first page.
-    out({ data: { repository: { pullRequest: { reviewThreads: slice(all, sc.threadPage || 100, field("after")) } } } });
+    if (sc.corrupt === "shortComments") all[0].comments.totalCount += 1;
+    if (sc.corrupt === "nullText") all[0].comments.nodes[0].bodyText = null;
+    const errors = sc.corrupt === "errorsWithData" ? { errors: [{ message: "partial" }] } : {};
+    out({ data: { repository: { pullRequest: { reviewThreads: slice(all, sc.threadPage || 100, field("after")) } } }, ...errors });
   }
-} else if (argv[0] === "api" && /\\/replies$/.test(argv[3])) { st.replies.push(argv[3]); save(); out({ html_url: "https://github.com/o/r/reply" }); }
+} else if (argv[0] === "api" && /\\/replies$/.test(argv[3]) && sc.replyFails) process.exit(1);
+else if (argv[0] === "api" && /\\/replies$/.test(argv[3])) { st.replies.push(argv[3]); save(); out({ html_url: "https://github.com/o/r/reply" }); }
 else if (argv[0] === "api" && /\\/reviews$/.test(argv[1])) out([[{ user: { login: "rev" }, state: "APPROVED", submitted_at: "2026-01-01T00:00:00Z" }]]);
 else if (argv[0] === "api") out({ allow_squash_merge: true });
 else process.exit(64);
@@ -99,13 +113,19 @@ function land(scenario, args = []) {
     writeFileSync(join(d, "replies.json"), JSON.stringify(scenario.replies.map((cid) => ({ cid: String(cid), body: "Fixed." }))));
     args = [...args, "--replies", join(d, "replies.json")];
   }
+  return run(d, args);
+}
+
+// Runs again in the same directory keep what the stand-in GitHub already holds.
+function run(d, args) {
+  const before = existsSync(join(d, "calls.jsonl")) ? readFileSync(join(d, "calls.jsonl"), "utf8").trim().split("\n").length : 0;
   const r = spawnSync("zsh", ["-f", LAND, "1", "-R", "o/r", "--wait", "0", ...args], {
     encoding: "utf8", timeout: 60000,
     env: { PATH: `${d}:${process.env.PATH}`, HOME: d, FAKE_DIR: d, LOG: join(d, "land.log") },
   });
   const calls = existsSync(join(d, "calls.jsonl")) ? readFileSync(join(d, "calls.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l)) : [];
-  const writes = calls.filter((c) => c.write).map((c) => c.argv.join(" "));
-  return { code: r.status, out: r.stdout + r.stderr, writes };
+  const writes = calls.slice(before).filter((c) => c.write).map((c) => c.argv.join(" "));
+  return { code: r.status, out: r.stdout + r.stderr, writes, again: () => run(d, args) };
 }
 
 const url = (id) => `https://github.com/o/r/pull/1#discussion_r${id}`;
@@ -211,4 +231,60 @@ test("auto-merge armed before this run is reported, not touched", { skip }, () =
   const r = land({ preArmed: true, threads: [thread("T_h", [comment(1, "Hold: no")])] });
   held(r, 1);
   assert.match(r.out, /already armed.*--disable-auto/);
+});
+
+test("a late hold on a thread this run resolved reopens it, so a rerun still stops", { skip }, () => {
+  const r = land({ threads: [thread("T_q", [comment(1, "nit"), comment(2, "done", "me"), comment(3, "Hold: stop", "rev", 3)])] });
+  assert.equal(r.code, 7, r.out);
+  assert.match(r.writes.at(-1), /unresolveReviewThread.*T_q/, r.writes.join("\n"));
+  held(r.again(), 3);
+});
+
+test("a hold added before a reply stops the reply", { skip }, () => {
+  held(land({ threads: [thread("T_q", [comment(200, "why?"), comment(201, "Hold: wait", "rev", 2)])], replies: [200] }), 201);
+});
+
+test("a reply that fails leaves the thread open and merges nothing", { skip }, () => {
+  const r = land({ threads: [thread("T_q", [comment(200, "why?")])], replies: [200], replyFails: true });
+  assert.equal(r.code, 5, r.out);
+  assert.ok(!r.writes.some((w) => /resolveReviewThread|pr merge/.test(w)), r.writes.join("\n"));
+});
+
+test("the wait loop catches a hold before auto-merge lands", { skip }, () => {
+  const r = land({ refuseDirect: true, mergesOnView: 2, threads: [thread("T_h", [comment(1, "Hold: now")], { from: 4 })] }, ["--wait", "5"]);
+  assert.equal(r.code, 7, r.out);
+  assert.match(r.writes.at(-1), /--disable-auto/, r.writes.join("\n"));
+});
+
+test("with a merge queue a hold seen while waiting takes the PR out of the queue", { skip }, () => {
+  const r = land({ mergeQueue: true, threads: [thread("T_h", [comment(1, "Hold: now")], { from: 3 })] }, ["--wait", "5"]);
+  assert.equal(r.code, 7, r.out);
+  assert.match(r.writes.join("\n"), /dequeuePullRequest.*PR_x/);
+  assert.match(r.out, /removed from the merge queue/);
+});
+
+test("losing sight of the threads or the PR after arming disarms auto-merge", { skip }, () => {
+  for (const c of [{ readFail: { how: "exit", from: 4 } }, { viewFailsWhenArmed: true }]) {
+    const r = land({ refuseDirect: true, threads: [], ...c });
+    assert.equal(r.code, 5, `${JSON.stringify(c)}\n${r.out}`);
+    assert.match(r.writes.at(-1), /--disable-auto/, r.writes.join("\n"));
+  }
+});
+
+test("a partial answer, a short comment list or a missing comment text counts as a failed read", { skip }, () => {
+  for (const corrupt of ["errorsWithData", "shortComments", "nullText"]) {
+    const r = land({ corrupt, threads: [settled()], mergeState: "BEHIND" });
+    assert.equal(r.code, 5, `${corrupt}\n${r.out}`);
+    assert.deepEqual(r.writes, [], corrupt);
+  }
+});
+
+test("a zero-width character or a full-width colon does not hide a hold", { skip }, () => {
+  held(land({ threads: [thread("T_1", [comment(1, "\u200bHold: no")]), thread("T_2", [comment(2, "Hold\uff1a no")])] }), 1, 2);
+});
+
+test("a late hold is caught even when the run would stop right after for a missing reply", { skip }, () => {
+  const r = land({ threads: [thread("T_q", [comment(1, "nit"), comment(2, "done", "me"), comment(3, "Hold: stop", "rev", 3)]), thread("T_r", [comment(9, "why?")])] });
+  assert.equal(r.code, 7, r.out);
+  assert.match(r.writes.at(-1), /unresolveReviewThread.*T_q/, r.writes.join("\n"));
 });
