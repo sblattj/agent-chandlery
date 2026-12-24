@@ -57,7 +57,7 @@ else if (is("pr", "view")) out(view());
 else if (is("pr", "update-branch")) out("updated");
 else if (is("pr", "merge")) {
   if (argv.includes("--disable-auto")) { st.armed = false; save(); }
-  else if (argv.includes("--auto")) { st.armed = true; save(); }
+  else if (argv.includes("--auto")) { st.armed = true; save(); if (sc.armErrors) process.exit(1); }
   else if (sc.mergeQueue) { st.armed = true; st.queued = true; save(); }
   else if (sc.refuseDirect) { st.refused = true; save(); process.exit(1); }
   else { st.merged = true; save(); }
@@ -67,6 +67,7 @@ else if (is("api", "graphql") && query.includes("unresolveReviewThread")) {
 } else if (is("api", "graphql") && query.includes("dequeuePullRequest")) { st.queued = false; save(); out({ data: {} }); }
 else if (is("api", "graphql") && query.includes("isInMergeQueue")) out({ data: { repository: { pullRequest: { id: "PR_x", isInMergeQueue: !!st.queued } } } });
 else if (is("api", "graphql") && query.includes("resolveReviewThread")) {
+  if (sc.resolveFails) process.exit(1);
   st.resolved.push(/threadId:"([^"]+)"/.exec(query)[1]); save(); out({ data: {} });
 } else if (is("api", "graphql")) {
   const node = query.includes("node(id:");
@@ -287,4 +288,16 @@ test("a late hold is caught even when the run would stop right after for a missi
   const r = land({ threads: [thread("T_q", [comment(1, "nit"), comment(2, "done", "me"), comment(3, "Hold: stop", "rev", 3)]), thread("T_r", [comment(9, "why?")])] });
   assert.equal(r.code, 7, r.out);
   assert.match(r.writes.at(-1), /unresolveReviewThread.*T_q/, r.writes.join("\n"));
+});
+
+test("a resolve that fails stops before the merge", { skip }, () => {
+  const r = land({ threads: [settled()], resolveFails: true });
+  assert.equal(r.code, 5, r.out);
+  assert.ok(!r.writes.some((w) => w.startsWith("pr merge")), r.writes.join("\n"));
+});
+
+test("arming auto-merge that errors after taking effect is disarmed", { skip }, () => {
+  const r = land({ refuseDirect: true, armErrors: true, threads: [] });
+  assert.equal(r.code, 5, r.out);
+  assert.match(r.writes.at(-1), /--disable-auto/, r.writes.join("\n"));
 });

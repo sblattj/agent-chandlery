@@ -56,7 +56,7 @@ read_threads() {
     and (.comments.nodes|length) > 0 and (.comments.nodes|length) == .comments.totalCount
     and all(.comments.nodes[]; (.bodyText|type) == "string")))' <<<$all
 }
-ARMED=0 MINE='[]' ALL='[]'   # MINE: threads this run resolved; a hold added to one of them still counts
+ARMED=0 MINE='[]' ALL='[]' mine_urls=""   # MINE: threads this run resolved; a hold added to one of them still counts
 queue() { gh api graphql -f query='query($o:String!,$n:String!,$p:Int!){repository(owner:$o,name:$n){pullRequest(number:$p){id isInMergeQueue}}}' -f o=$O -f n=$N -F p=$PR --jq .data.repository.pullRequest; }
 disarm() {
   (( ARMED )) || return 0
@@ -77,10 +77,15 @@ check_holds() {
   local holds h id url
   ALL=$(read_threads) && holds=$(jq -r --argjson mine "$MINE" "$is_hold"' .[] | select((.isResolved|not) or (.id as $i | $mine | index($i)))
       | .comments.nodes[] | select(is_hold) | "\(.url) (by \(.author.login // "a deleted user"))"' <<<$ALL) || {
-    [[ $MINE == '[]' ]] || say "this run resolved threads $MINE: look at them for a Hold: before you rerun"
+    [[ -z $mine_urls ]] || say "look for a Hold: on the threads this run resolved before you rerun:$mine_urls"
     lost "could not read every review thread"; }
   [[ -n $holds ]] || return 0
   for h in ${(f)holds}; do say "HELD: $h"; done
+  if (( ! ARMED )); then
+    [[ $(jq -r .autoMergeRequest <<<$s) == null ]] || say "auto-merge is already armed on this PR and this run did not change that; to stop it: gh pr merge $PR -R $R --disable-auto"
+    [[ $(queue 2>>$LOG | jq -r .isInMergeQueue) != true ]] || say "this PR is already in the merge queue and this run did not change that; remove it on GitHub to stop it"
+  fi
+  disarm   # first, so the PR cannot merge while the threads are reopened
   # A hold that landed on a thread this run resolved would look lifted to the next run: open it again.
   for id in $(jq -r --argjson mine "$MINE" "$is_hold"' .[] | select(.isResolved and (.id as $i | $mine | index($i)) and any(.comments.nodes[]; is_hold)) | .id' <<<$ALL); do
     url=$(jq -r --arg id $id '.[] | select(.id == $id) | .comments.nodes[0].url' <<<$ALL)
@@ -88,11 +93,7 @@ check_holds() {
     else say "COULD NOT REOPEN a held thread this run resolved, unresolve it yourself now or a rerun will not see the hold: $url"; fi
   done
   say "to lift a hold: once it no longer applies, resolve the thread on GitHub (or edit the Hold: comment), then rerun. This script never resolves a held thread."
-  if (( ! ARMED )); then
-    [[ $(jq -r .autoMergeRequest <<<$s) == null ]] || say "auto-merge is already armed on this PR and this run did not change that; to stop it: gh pr merge $PR -R $R --disable-auto"
-    [[ $(queue 2>>$LOG | jq -r .isInMergeQueue) != true ]] || say "this PR is already in the merge queue and this run did not change that; remove it on GitHub to stop it"
-  fi
-  disarm; exit 7
+  exit 7
 }
 check_holds
 [[ $(jq -r .isDraft <<<$s) == false ]] || { say "draft: mark ready first (gh pr ready)"; (( DRY )) || exit 5; }
@@ -117,8 +118,9 @@ for row in ${(f)"$(jq -c '.[]' <<<$T)"}; do
       posted=$(gh api -X POST repos/$R/pulls/$PR/comments/$cid/replies -F body=@${LOG:h}/body.$cid --jq .html_url) || { say "reply failed, thread left open: $url"; exit 5; }
       say "replied $posted"; fi
   elif [[ $last != $me ]] && (( ! FORCE )); then missing+=$url; continue; fi
-  (( DRY )) || { check_holds; MINE=$(jq -c --arg i $id '. + [$i]' <<<$MINE) }
-  run gh api graphql -f query="mutation{resolveReviewThread(input:{threadId:\"$id\"}){thread{isResolved}}}" --silent && say "resolved $url"
+  (( DRY )) || { check_holds; MINE=$(jq -c --arg i $id '. + [$i]' <<<$MINE); mine_urls+=" $url" }
+  run gh api graphql -f query="mutation{resolveReviewThread(input:{threadId:\"$id\"}){thread{isResolved}}}" --silent || { check_holds; say "could not resolve, stopping before the merge: $url"; exit 5; }
+  (( DRY )) || say "resolved $url"
   (( DRY )) || check_holds
 done
 (( ${#missing} )) && { say "NO REPLY (draft one per thread, pass --replies): ${(j: :)missing}"; exit 2; }
@@ -139,7 +141,7 @@ check_holds
 # With a merge queue a plain merge exits 0 having only queued the PR, so it counts as armed until the PR reads MERGED.
 if gh pr merge $PR $GR --$m 2>>$LOG; then ARMED=1; say "merge accepted ($m)"; else
   check_holds
-  say "direct merge refused, arming auto-merge"; ARMED=1; gh pr merge $PR $GR --$m --auto 2>&1 | tee -a $LOG; fi
+  say "direct merge refused, arming auto-merge"; ARMED=1; gh pr merge $PR $GR --$m --auto 2>&1 | tee -a $LOG || lost "could not arm auto-merge"; fi
 end=$((SECONDS+WAIT))
 while (( SECONDS < end )); do s=$(pr) || lost "could not read the PR"; [[ $(jq -r .state <<<$s) == MERGED ]] && break; (( ARMED )) && check_holds; sleep 15; done
 s=$(pr) || lost "could not read the PR"; (( ARMED )) && [[ $(jq -r .state <<<$s) != MERGED ]] && check_holds
