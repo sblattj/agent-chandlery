@@ -16,6 +16,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - name: zsh for the land.sh tests
+        run: command -v zsh || (sudo apt-get update && sudo apt-get install -y zsh)
       - run: node scripts/scrub-check.mjs
       - run: node --test test/*.test.mjs
       - run: node bin/chandlery.mjs list

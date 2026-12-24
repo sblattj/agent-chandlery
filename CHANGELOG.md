@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1 (2026-12-24)
+
+### Fixed
+
+- `landing-an-approved-github-pr-blocked-by-threads`: an open review thread with a comment starting `Hold:` now stops the script (exit 7) before it replies, resolves, updates the branch or merges. Before, a hold you wrote yourself counted as settled, was resolved, and the PR could merge.
+- The same script now reads every page of threads and comments instead of the first 100 and 50, and stops if a read fails or comes back short.
+- Reply bodies are written next to the log, so setting `LOG` no longer breaks `--replies` when `/tmp/land-pr` is missing. Retry messages go to stderr instead of into the data being read.
+
 ## 0.1.0 (2026-12-18)
 
 First tagged release: 42 skills under `skills/`, the link manifest, and the scrub check.

@@ -1,6 +1,6 @@
 ---
 name: landing-an-approved-github-pr-blocked-by-threads
-description: "Land an approved GitHub PR that is still BLOCKED, end to end: reply to and resolve every open review thread, update or fix a stale or conflicting branch, then merge (auto-merge if blocked) and wait until MERGED. Refuses with 0 approvals or a standing changes-request. Triggers on: merge this PR, resolve the threads and merge, base branch policy prohibits the merge, BLOCKED with approvals, conversation resolution required, BLOCKED again after update, get this PR merged, land the PR."
+description: "Land an approved GitHub PR that is still BLOCKED, end to end: reply to and resolve every open review thread, update or fix a stale or conflicting branch, then merge (auto-merge if blocked) and wait until MERGED. Refuses with 0 approvals, a standing changes-request or an open \"Hold:\" thread. Triggers on: merge this PR, resolve the threads and merge, base branch policy prohibits the merge, BLOCKED with approvals, conversation resolution required, BLOCKED again after update, get this PR merged, land the PR."
 ---
 
 ## More triggers
@@ -9,7 +9,7 @@ resolve-pr-threads-and-conflicts-and-merge (old name), approved but can't merge,
 
 # Land an approved PR blocked by threads
 
-One script takes an approved PR from BLOCKED to MERGED, and never merges one with 0 approvals or a standing changes-request. Needs `zsh`, `gh` and `jq`.
+One script takes an approved PR from BLOCKED to MERGED, and never merges one with 0 approvals, a standing changes-request or an open `Hold:` thread. Needs `zsh`, `gh` and `jq`.
 
 ## Do this
 
@@ -29,8 +29,23 @@ Exit codes:
 - 4: not merged within `--wait`
 - 5: draft, closed or bad arguments
 - 6: no approval yet, or someone's changes-request still stands
+- 7: held by a `Hold:` review thread
 
-What the script does:
+## Holding a PR
+
+Start a review comment with `Hold:` and leave the thread open. While it is open, the script exits 7 before it posts a reply, resolves a thread, updates the branch or merges, and names each hold with its link.
+
+- **Which comment counts:** any comment in an unresolved thread, the first or a later reply, by anyone, you included. So a `Hold:` reply on a bot's thread holds it too.
+- **What matches:** the comment's rendered text starts with `hold`, optional spaces, then `:`, in any capitals. Leading spaces and markup (`**Hold:**`, `## Hold:`, a list bullet) don't matter. A comment that opens by quoting a hold counts too. Any other opener doesn't, an emoji included, and nor does `hold` later in a sentence.
+- **Resolved and outdated:** a resolved thread is lifted. An outdated thread that is still open holds.
+- **How to lift:** resolve the thread on GitHub once the hold no longer applies, or edit the `Hold:` comment. Then rerun. `--replies` and `--resolve-unreplied` can't override a hold, and `--dry-run` exits 7 too.
+- **Fails closed:** every page of threads and comments is read. If any read fails or comes back short, the script stops with exit 5.
+- **Added mid-run:** the threads are read again before each reply, each resolve, the merge and arming auto-merge, and while waiting on auto-merge. A hold found then stops the run (earlier writes stay) and disarms the auto-merge this run armed.
+- **Limits:** only review threads count, not PR conversation comments or review summaries. After the script exits (`--wait 0`, or a timeout with exit 4) nothing watches for new holds, so an armed auto-merge can still land unless branch rules require conversation resolution; disarm it with `gh pr merge <pr> --disable-auto`. Auto-merge that someone else armed is reported, not touched.
+
+## What the script does
+
+0. **Holds (exit 7):** checked first, see above.
 1. **Conflicting (exit 3):** stops. Merge the base into the branch in a worktree (never rebase a shared branch), resolve, run the module's tests, push, rerun.
 2. **BEHIND:** runs `gh pr update-branch`.
 3. **Threads:** posts each reply and resolves the thread. It also resolves a thread whose last comment is already yours. For any other thread it stops with exit 2. Draft a reply per thread (what changed, with the commit link, or the reason it's a follow-up), get the user's OK on the text if they haven't seen it, then rerun with `--replies`.
