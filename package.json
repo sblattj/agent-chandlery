@@ -1,6 +1,6 @@
 {
   "name": "agent-chandlery",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Agent skills and goal-state loops for Claude Code, Kiro and Codex: fan-out with verification, evidence-first PRs, stacked PRs, skill hygiene",
   "type": "module",
   "bin": {

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-24)
+
+### Fixed
+
+- `landing-stacked-github-prs`: never resolve a review thread that starts `Hold:`, and don't merge or fold past that pull request until the hold is lifted. The rule is at each step that resolves, retargets, folds or merges, with a command that reads the holds and a fresh check right before each merge. Before, folding a stack told the agent to resolve the child's open threads, holds included. This is an instruction to the agent, not a check in code.
+
 ## 0.1.1 (2026-12-24)
 
 ### Fixed
