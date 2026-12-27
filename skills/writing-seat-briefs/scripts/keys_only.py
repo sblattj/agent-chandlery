@@ -2,7 +2,7 @@
 """Print a config file's key paths and value TYPES, never its values.
 
 For research seats that must describe a config without leaking secrets.
-    python3 -I ~/.claude/skills/writing-seat-briefs/scripts/keys_only.py FILE [FILE...]
+    python3 -I "<skill-dir>/scripts/keys_only.py" FILE [FILE...]
 JSON, JSONC (// and /* */ comments, trailing commas), TOML. Anything else:
 top-level-looking `key:` / `key =` names from each line, values dropped.
 """

@@ -9,10 +9,12 @@ pr-activity-since-push, pr-approval-gate, checking-my-github-prs-for-activity-si
 
 # What my GitHub PRs need, and from whom
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 ## Do this
 
 ```bash
-D=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/checking-what-my-github-prs-need-and-from-whom}}
+D="<skill-dir>"
 $D/pr-activity.sh [owner/repo]                     # activity since your last push + CI + conflicts (non-draft PRs)
 python3 -I $D/pr-approval-gate.py [-R owner/repo]  # approvals, CODEOWNERS gaps, draft, behind (all open PRs)
 ```

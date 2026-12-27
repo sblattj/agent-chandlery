@@ -2,7 +2,7 @@
 
 Secrets and login: injecting a secret, keychain storage/readback, SMS codes, session expiry, entry URLs, snapshot/read exposure of secrets, privacy.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## Injecting a SECRET: `Input.insertText` types into whatever is FOCUSED, never into your selector, prove focus first or the secret lands in the wrong field, in plaintext
 
@@ -50,7 +50,7 @@ found in one call instead of a debugging spiral.
 
 A ready-made implementation of both gates (plus shadow piercing, Keychain sourcing, and an
 in-process read-back check) ships with this skill:
-`~/.claude/skills/cdp-toolkit-recipes/scripts/inject-secret.py`. Prefer it over hand-rolling: it
+`<skill-dir>/scripts/inject-secret.py`. Prefer it over hand-rolling: it
 `sys.exit`s rather than inserting when either gate fails. Its output says nothing about the value:
 stdout is `ok` on success, stderr an `ERROR:` line otherwise, and the exit code carries the result
 (no tail, no length, no masked readback).

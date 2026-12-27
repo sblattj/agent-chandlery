@@ -2,7 +2,7 @@
 
 Tabs and sessions: reload wedges, human co-driving, one writer, leases, `new_page` timing, throwaway tabs, stale targetIds.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## `navigate_page{reload: true, ignoreCache: true}` can wedge a renderer permanently, prefer a plain navigate to the same URL
 

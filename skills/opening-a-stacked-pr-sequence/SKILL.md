@@ -9,12 +9,14 @@ stack my PRs, chain of PRs, split this into stacked PRs, PR #2 shows PR #1's cha
 
 # Opening a stacked PR sequence
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Sets up a PR stack so every PR shows only its own changes, and tells you the exact fix for the next PR after a lower one merges.
 
 ## Do this
 
 ```bash
-S=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/opening-a-stacked-pr-sequence}}/stack.sh
+S="<skill-dir>/stack.sh"
 $S plan add-login add-logout add-settings     # prints push + gh pr create lines, each based on the one below
 $S restack add-logout 123                     # after PR #123 merged: detects merge type, prints the fix
 $S restack add-logout b9097d2                 # same, with the lower PR's old tip SHA

@@ -5,10 +5,12 @@ description: "Explain why a Claude Code CLI feature is refused or disabled when 
 
 # Find the gating logic behind a Claude Code message
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 ## Do this
 
 ```zsh
-S=${SKILL_DIR:-~/.claude/skills/finding-claude-session-gating-logic}/cc-grep.py
+S="<skill-dir>/cc-grep.py"
 $S 'Cannot background'     # the message in context: shows the guard call, e.g. if(Fa())return h("Cannot background ...")
 $S -f Fa                    # the guard's body; minified names repeat across bundles, read every hit
 $S -f dFn                   # follow the chain until it hits env vars / settings

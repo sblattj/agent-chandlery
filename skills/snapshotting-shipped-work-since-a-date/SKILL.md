@@ -9,10 +9,12 @@ evidence-dump (old name)
 
 # snapshotting-shipped-work-since-a-date
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 ## Do this
 
 ```bash
-D=${SKILL_DIR:-~/.claude/skills/snapshotting-shipped-work-since-a-date}/dump.sh
+D="<skill-dir>/dump.sh"
 $D                                                     # cwd repo, last 30 days, git user.name
 $D --since 2026-09-01 --out ./evidence ~/dev/acme-api ~/dev/acme-web
 $D --author "Jane Doe" --gh-repo my-org/my-repo        # a GitHub repo with no local checkout

@@ -8,6 +8,8 @@ peer-relay (old name), let the other session know, what is the peer doing, cross
 
 # relaying-a-go-ahead-to-another-claude-session
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Checks state before you relay, so the message isn't stale, and words it so the peer can't misread it.
 
 ## Find the native session first
@@ -41,7 +43,7 @@ Use the [official cross-session messaging documentation](https://code.claude.com
 
 1. **Check what's already true** (read-only):
    ```bash
-   C=${SKILL_DIR:-~/.claude/skills/relaying-a-go-ahead-to-another-claude-session}/check.sh
+   C="<skill-dir>/check.sh"
    $C tag v1.2.0-rc.3       # tag exists? its publish build
    $C pr <id>               # status, draft, merged when/by, merge commit
    $C build <id>            # status, result, branch, commit

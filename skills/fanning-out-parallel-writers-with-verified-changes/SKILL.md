@@ -9,7 +9,9 @@ xx (old name)
 
 # fanning-out-parallel-writers-with-verified-changes
 
-Same engine as `fanning-out-a-verified-read-only-swarm` (`${SKILL_DIR:-~/.claude/skills/fanning-out-a-verified-read-only-swarm}/swarm.workflow.js`), run with `mode: "write"`. Usage: `/fanning-out-parallel-writers-with-verified-changes <goal> [--compare]`.
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
+Same engine as `fanning-out-a-verified-read-only-swarm` (`<skill-dir>/../fanning-out-a-verified-read-only-swarm/swarm.workflow.js`), run with `mode: "write"`. Usage: `/fanning-out-parallel-writers-with-verified-changes <goal> [--compare]`.
 
 ## Do this
 
@@ -24,7 +26,7 @@ Same engine as `fanning-out-a-verified-read-only-swarm` (`${SKILL_DIR:-~/.claude
    - Shared files, lockfiles and generated outputs get a single owner.
 4. **Run it** (absolute path: expand `~` to your home directory):
    ```
-   Workflow({ scriptPath: "<home>/.claude/skills/fanning-out-a-verified-read-only-swarm/swarm.workflow.js",
+   Workflow({ scriptPath: "<skill-dir>/../fanning-out-a-verified-read-only-swarm/swarm.workflow.js",
      args: { goal, mode: "write", compare, units: [{ id, prompt, tier, owns, worktree, needs_mcp? }] } })
    ```
    Writers report each change and each test result as a claim with evidence. Skeptics re-run the reads and check the diffs.
@@ -33,7 +35,7 @@ Same engine as `fanning-out-a-verified-read-only-swarm` (`${SKILL_DIR:-~/.claude
    - Then commit with the tracker ticket id (if the repo uses one) and whatever attribution line the repo expects.
    - Push only where the repo's rules allow it. Cut PRs the way the repo does (a stacked sequence fits `opening-a-stacked-pr-sequence`).
    - Writers never push, merge or post.
-6. Save the run with `python3 ${SKILL_DIR:-~/.claude/skills/fanning-out-a-verified-read-only-swarm}/swarm.py save <runId> --slug <topic>`. Measure drift with `swarm.py drift`, the same as in `fanning-out-a-verified-read-only-swarm`.
+6. Save the run with `python3 "<skill-dir>/../fanning-out-a-verified-read-only-swarm/swarm.py" save <runId> --slug <topic>`. Measure drift with `swarm.py drift`, the same as in `fanning-out-a-verified-read-only-swarm`.
 
 ## Why it's built this way (friction mined)
 

@@ -9,7 +9,9 @@ big picture of how X works, how does it all connect, show me all of the componen
 
 # building-a-local-html-visual-explainer
 
-`S=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/building-a-local-html-visual-explainer}}`
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
+`S="<skill-dir>"`
 
 Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where is X defined": a text answer, plus one `.svg` when the flow needs it. **Page mode** for "sketch X vs Y", "visualize", "styled html", or a follow-up to a quick answer.
 

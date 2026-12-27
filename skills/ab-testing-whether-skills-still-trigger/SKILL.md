@@ -9,12 +9,14 @@ skill-trigger-ab (old name), synth only for these skills, mined positives too th
 
 # ab-testing-whether-skills-still-trigger
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Proves a skill-visibility change (name-only, hidden, a reworded description) didn't break which skill Claude picks.
 
 ## Do this
 Scripts live in `scripts/` (shared helper `lib/ccpaths.py`). Full flag docs: `scripts/README.md`, or `-h` on any script. Self-tests (no network): `cd scripts && python3 -m unittest discover -s tests`.
 ```bash
-P=${SKILL_DIR:-~/.claude/skills/ab-testing-whether-skills-still-trigger}/scripts; W=${AB_WORK:-~/skill-ab}/ab-$(date +%m%d); mkdir -p $W
+P="<skill-dir>/scripts"; W=${AB_WORK:-~/skill-ab}/ab-$(date +%m%d); mkdir -p $W
 python3 $P/mine.py ~/.claude/projects --all-projects --out $W/candidates.jsonl --days 30 --max-negatives 150   # interactive sessions only
 python3 $P/filter.py $W/candidates.jsonl --out $W/cases.jsonl --model claude-haiku-5-5   # Haiku 5.5 judge (--model required, bare haiku rejected) keeps standalone prompts
 python3 $P/make_arms.py --skills-dir ~/.claude/skills --out $W/arms --base-settings ~/.claude/settings.json \

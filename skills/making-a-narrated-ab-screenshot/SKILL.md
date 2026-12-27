@@ -5,6 +5,8 @@ description: "Make a narrated, self-explaining screenshot: capture real browser 
 
 # Narrated screenshot (A|B + captions)
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 ## More triggers
 
 narrated-screenshot (old name), take the screenshot for me, explain what I'm looking at in the image, before/after image for the PR, evidence image
@@ -15,7 +17,7 @@ B column (each with a yellow "Look for" caption), green verdict, and a one-line 
 ## Do this
 
 1. Capture each side's raw elements over CDP (`take_screenshot {selector, savePath}`), decluttered first with `evaluate_script` (Swagger UI: hide the `Response headers` / `Request duration` h5 plus its next sibling and `.download-contents`; capture `.live-responses-table` and `#operations-<Tag>-<op> textarea.body-param__text`).
-2. `N=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/making-a-narrated-ab-screenshot}}/narr.sh; $N new <workdir> <name>`, then fill every `{{...}}` in `<name>.html` (images are relative to workdir).
+2. `N="<skill-dir>/narr.sh"; $N new <workdir> <name>`, then fill every `{{...}}` in `<name>.html` (images are relative to workdir).
 3. Open it in a tab labeled `narr`, read `document.getElementById('shot').offsetHeight` and `devicePixelRatio`, and capture selector `#shot`. Crop with `$N crop <in.png> <out.png> 1800 <height>` only in the glitch case below. Read the PNG before showing it, then `open` it in Preview.
 
 ## Why it's built this way (friction mined)

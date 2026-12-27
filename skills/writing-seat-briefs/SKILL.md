@@ -5,6 +5,8 @@ description: Use when writing any subagent dispatch prompt, Workflow agent() bri
 
 # Writing seat briefs
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 The full measured text of every rule is in `rules/` next to this file. Read a rule's file whenever your brief touches that topic; this file is the checklist, the label index, and the one gate block a claim-gate hook, if you run one, parses.
 A brief is a set of claims, and every claim a seat cannot re-derive is one it will re-derive at your expense or act on wrongly.
 
@@ -31,7 +33,7 @@ A brief is a set of claims, and every claim a seat cannot re-derive is one it wi
 - **22** (`rules/rule-22-plan-lifecycle.md`, 5.3 KB) A plan brief names the resource lifecycle (every opened resource has a close, fixtures yield and close) and the malformed inputs the plan's code must test, since the plan seat never runs its own code.
 - **23** (`rules/rule-23-docs-sweep.md`, 1.3 KB) A behaviour-changing brief names the docs describing the old behaviour (give the path or a grep sweep), and a 'follow where X flows' pointer says which versions it holds for.
 - **24** (`rules/rule-24-web-research.md`, 1.8 KB) Web research: name sources WebFetch cannot read (403, 429, JS-empty pages) and the fallback, and say which source wins a conflict (the primary page, not the aggregator).
-- **25** (`rules/rule-25-macos-contracts.md`, 5.0 KB) macOS/zsh facts come from running them once (read -p, setsid, pgrep -E, ps -E, ugrep, empty globs, tsx .mts, strings floods, whence -p, ls ./*). Print key NAMES only via `scripts/keys_only.py`, cited as `~/.claude/skills/writing-seat-briefs/scripts/keys_only.py`. Freeze cross-seat interfaces before the wave.
+- **25** (`rules/rule-25-macos-contracts.md`, 5.0 KB) macOS/zsh facts come from running them once (read -p, setsid, pgrep -E, ps -E, ugrep, empty globs, tsx .mts, strings floods, whence -p, ls ./*). Print key NAMES only via `scripts/keys_only.py`, cited as `<skill-dir>/scripts/keys_only.py`. Freeze cross-seat interfaces before the wave.
 - **Worktree traps** (`rules/worktree-traps.md`, 9.4 KB) A seat in another repo gets no `isolation` and makes its worktree in step 0; a fresh worktree has no node_modules (cp -R); read sibling seats by branch, never directory; a worktree branches from origin/<default>, not your HEAD; cite `:LINE (symbol)` with the SHA pinned, never a range.
 - **Moved out of hooks** (`rules/moved-out-of-hooks.md`, 0.8 KB) Mutation testing needs a scratch copy or carve-out; a mechanism's name (debounce) is its own claim; a fix directive's 'so that Y' is a hypothesis.
 

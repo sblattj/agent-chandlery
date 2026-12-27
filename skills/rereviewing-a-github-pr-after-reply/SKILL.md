@@ -9,13 +9,15 @@ pr-rereview-after-reply (old name)
 
 # Re-review a PR after the author's reply
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Answers: since my last review, what did they say, what actually changed on the head, and does my verdict still hold.
 Works on any GitHub repo: the PR URL carries `owner/repo`.
 
 ## Do this
 
 ```bash
-REPO_DIR=<local clone> ${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/rereviewing-a-github-pr-after-reply}}/rereview-status.sh <pr-url> [my-login]
+REPO_DIR=<local clone> "<skill-dir>/rereview-status.sh" <pr-url> [my-login]
 BACK=2 ...   # measure from my 2nd-to-last review (e.g. after I already posted a newer one)
 ```
 

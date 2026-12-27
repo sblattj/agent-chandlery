@@ -11,6 +11,8 @@ Also: working inside a company/org repo and hit a limitation of a tool or framew
 
 # Scrub PII and open a GitHub issue as the repo owner
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Use this when you are working inside a company/org repo (for example `my-org/acme-api`) and want to file a bug or feature request against a **separate** tool/framework repo (typically one the user owns under their personal account, `<owner>` below) without leaking any employer, teammate, product, or personal identifiers, and without the company GitHub account (whatever login is on the local blocked-authors list) authoring it.
 
 The idea: two GitHub accounts live side by side in `gh` (a personal one that owns your tools, a work one that is usually active). Anything filed, commented or pushed on a personal repo goes out as the personal owner, scrubbed of work details, and the work account never authors it.
@@ -50,7 +52,7 @@ Rewrite the draft to strip anything internal. Categories to remove:
 
 Then run the linter and fix every hit. Re-run until it exits clean:
 ```bash
-python3 ${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/leak_lint.py "$D/title.txt" "$D/body.md"
+python3 "<skill-dir>/scripts/leak_lint.py" "$D/title.txt" "$D/body.md"
 ```
 A hit is a line + label + the matched text. Reword to remove it (the linter is intentionally aggressive; some hits are false positives you can confirm are harmless, but every real identifier must go). Terms come from two files. `reference/denylist.txt` holds generic, shareable patterns (ticket-id shapes). Employer, teammate and internal-repo terms live in the local-only blocklist `~/.config/scrub/blocklist.txt` (override with `$SCRUB_BLOCKLIST`, chmod 600). That file is never committed anywhere, dotfiles included. Add new terms there when the user names more things to scrub. If it is missing the linter warns and runs only the built-in and generic checks, so create it before trusting a clean result.
 
@@ -60,7 +62,7 @@ The same list feeds other readers with the same rules: a public repo's privacy t
 
 ### 3. Confirm the author gate (dry run)
 ```bash
-${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/open_issue.sh \
+"<skill-dir>/scripts/open_issue.sh" \
   --repo OWNER/REPO --title-file "$D/title.txt" --body-file "$D/body.md" --check-only
 ```
 This resolves the owner, checks gh has that account, and reports who would author. If it refuses, stop and relay the reason. Do not work around it.
@@ -70,7 +72,7 @@ Filing an issue is outward-facing. Print the final scrubbed **title**, **body**,
 
 ### 5. Create it
 ```bash
-${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/open_issue.sh \
+"<skill-dir>/scripts/open_issue.sh" \
   --repo OWNER/REPO --title-file "$D/title.txt" --body-file "$D/body.md" [--label bug]
 ```
 Report the returned issue URL and the authoring account. Clean up `$D`.
@@ -88,7 +90,7 @@ When a fix ships, close each issue with a comment naming the release, the commit
 ## Comments follow the same author rule
 A plain `gh issue comment` posts as the **active** account, which is usually the company one. A comment once went out under the work account that way and had to be deleted and reposted. Always comment with:
 ```bash
-python3 ${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/leak_lint.py "$D/comment.md" && \
+python3 "<skill-dir>/scripts/leak_lint.py" "$D/comment.md" && \
 GH_TOKEN=$(gh auth token --user OWNER) gh issue comment N --repo OWNER/REPO --body-file "$D/comment.md"
 gh api repos/OWNER/REPO/issues/N/comments --jq '.[-1].user.login'   # must print OWNER
 ```
@@ -96,7 +98,7 @@ gh api repos/OWNER/REPO/issues/N/comments --jq '.[-1].user.login'   # must print
 ## Pushes and PRs follow the same author rule
 A plain `git push` to a personal repo goes out under whatever credential git finds, which is usually the company one (a push to a personal repo once got a 403 because the active gh account was the work account; had it been allowed, it would have gone out under the wrong identity). Never push or open a PR on a personal repo with raw `git push` / `gh pr create`. Use:
 ```bash
-S=${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/push_as_owner.sh
+S="<skill-dir>/scripts/push_as_owner.sh"
 $S check                                   # who would act; refuses blocked owners and org repos
 $S push                                    # current branch, -u, as the repo owner
 $S push mybranch:main                      # fast-forward main (the "merge" for personal repos)
@@ -115,7 +117,7 @@ plus the same block for the ssh remote form (`hasconfig:remote.*.url:` followed 
 
 `scripts/identity-guard.sh` enforces it:
 ```bash
-G=${SKILL_DIR:-~/.claude/skills/scrub-and-open-issue}/scripts/identity-guard.sh
+G="<skill-dir>/scripts/identity-guard.sh"
 $G --owner <owner> --email '<id>+<owner>@users.noreply.github.com' --ours '<owner>|<first>|<last>' --check   # report only
 $G --owner <owner> --email '<id>+<owner>@users.noreply.github.com' --ours '<owner>|<first>|<last>'           # fix
 ```

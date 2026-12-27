@@ -2,7 +2,7 @@
 
 Screenshots: blank glyphs, long-page fidelity and tiling, capture timeouts, per-tab compositing failures.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## Emoji and webfont glyphs render BLANK in a headless-Chrome screenshot, draw shapes, don't rely on the glyph
 

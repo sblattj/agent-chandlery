@@ -5,9 +5,10 @@
 A chandlery is the shop that outfits a ship before it sails. This one outfits coding agents: plain `SKILL.md` folders any skills-aware client can load, plus a zero-dependency CLI to install them and run a goal loop.
 
 ```bash
-npx github:sblattj/agent-chandlery list
-npx github:sblattj/agent-chandlery install --client claude --client kiro      # into ./.claude/skills and ./.kiro/skills
-npx github:sblattj/agent-chandlery goal set "make the test suite pass" --success "npm test exits 0"
+npx github:sblattj/agent-chandlery#v0.1.3 install --client claude --client kiro --dry-run    # first: see what it would write; writes nothing
+npx github:sblattj/agent-chandlery#v0.1.3 install --client claude --client kiro              # into ./.claude/skills and ./.kiro/skills
+npx github:sblattj/agent-chandlery#v0.1.3 list
+npx github:sblattj/agent-chandlery#v0.1.3 goal set "make the test suite pass" --success "npm test exits 0"
 ```
 
 ## What's inside
@@ -93,20 +94,57 @@ npx github:sblattj/agent-chandlery goal set "make the test suite pass" --success
 
 ## Install
 
-Not on the npm registry yet: run it straight from GitHub with `npx github:sblattj/agent-chandlery`, or clone and `npm link` to get `chandlery` on your PATH.
+Not on the npm registry yet, so it runs straight from GitHub. Every command here names a release tag (`#v0.1.3`): without one, `npx github:...` runs whatever `main` holds at that moment. To update, change the tag.
+
+**Look first.** `--dry-run` prints each skill and where it would go, and writes nothing:
+
+```bash
+npx github:sblattj/agent-chandlery#v0.1.3 install --client claude --dry-run
+```
 
 **Per project** (copies, so the repo carries them):
 
 ```bash
-npx github:sblattj/agent-chandlery install --client claude              # .claude/skills/
-npx github:sblattj/agent-chandlery install --client kiro                # .kiro/skills/
-npx github:sblattj/agent-chandlery install --client codex               # .agents/skills/
-npx github:sblattj/agent-chandlery install --only goal-state --dry-run   # old short names still work as aliases
+npx github:sblattj/agent-chandlery#v0.1.3 install --client claude    # .claude/skills/
+npx github:sblattj/agent-chandlery#v0.1.3 install --client kiro      # .kiro/skills/
+npx github:sblattj/agent-chandlery#v0.1.3 install --client codex     # .agents/skills/
+npx github:sblattj/agent-chandlery#v0.1.3 install --only goal-state --dry-run    # old short names still work as aliases
 ```
 
-**For your user** (all projects): add `--scope user` (`~/.claude/skills`, `~/.kiro/skills`, `~/.codex/skills`). Add `--link` to symlink a clone instead of copying, so `git pull` updates them.
+**For your user** (all projects): add `--scope user` (`~/.claude/skills`, `~/.kiro/skills`, `~/.codex/skills`).
 
 Install never overwrites a skill folder it didn't create (it marks its own with `.chandlery.json`) unless you pass `--force`.
+
+### Copy only, without the CLI
+
+A skill is a plain folder, so you can clone one tag, read what you're about to run, and copy it:
+
+```bash
+git clone --depth 1 --branch v0.1.3 https://github.com/sblattj/agent-chandlery ~/agent-chandlery-v0.1.3
+mkdir -p .claude/skills
+cp -R ~/agent-chandlery-v0.1.3/skills/building-a-local-html-visual-explainer .claude/skills/
+printf '{ "source": "agent-chandlery", "version": "0.1.3" }\n' > .claude/skills/building-a-local-html-visual-explainer/.chandlery.json
+```
+
+For another client or for all projects, swap `.claude/skills` for a folder from [Clients](#clients). Copy into a place that doesn't already have that skill: onto an existing folder, `cp -R` nests a second copy inside it. A few skills use a sibling's files (the two `fanning-out-...` skills and `fitting-a-50-plus-task-fan-out-under-workflow-limits` share one engine), so copy those together.
+
+The last line writes `.chandlery.json`, which marks the folder as chandlery's:
+
+```json
+{ "source": "agent-chandlery", "version": "0.1.3" }
+```
+
+A later `chandlery install` then treats the folder as its own and replaces it, local edits included. Without the file it skips the folder.
+
+### Copy or link
+
+On a managed machine, copy (the default). A copy changes only when you install or copy again. `--link` symlinks the skill folders to a clone, so a `git pull` or checkout there changes the scripts your agent runs, with no review step. If you want that anyway, link from a clone you keep (not through `npx`, which would link into npm's cache):
+
+```bash
+node ~/agent-chandlery-v0.1.3/bin/chandlery.mjs install --client claude --scope user --link
+```
+
+For `chandlery` on your PATH, run `npm link` inside the clone.
 
 **Dotfiles-style linkers:** `manifest.json` lists `skills/* -> ~/.claude/skills/` with paths relative to the manifest, for linkers that accept extra manifests.
 

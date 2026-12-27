@@ -9,11 +9,13 @@ draw a diagram, diagram this, architecture diagram, flow diagram, sequence diagr
 
 # Drawing an Excalidraw diagram in the default browser from generated JSON
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 S-T: Excalidraw is a whiteboard web app with a hand-drawn look. Instead of dragging boxes with the mouse, a script writes the drawing as JSON and pushes it into the open tab, so the result stays fully editable by hand afterwards.
 
 Produces a hand-drawn diagram on excalidraw.com (boxes with bound arrows that follow when dragged), a `.excalidraw` file, and a PNG or SVG, all from code.
 
-`S=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json}}`
+`S="<skill-dir>"`
 
 Needs [Bun](https://bun.sh). Loading needs a Chromium-family browser with remote debugging on (`--remote-debugging-port=9222`; another port via `CDP_PORT`). Export needs no browser of yours: it downloads its own headless WebKit on first run.
 

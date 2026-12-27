@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3 (2026-12-27)
+
+### Added
+
+- README: `--dry-run` is the first install step, every `npx` command names a release tag, a copy-only install without the CLI (with the `.chandlery.json` format), and why to copy rather than `--link` on a managed machine. A test keeps the README's tag equal to the package version.
+
+### Fixed
+
+- Skills find their own scripts and reference files in the folder their `SKILL.md` is in, whichever client folder that is. Before, most fell back to `~/.claude/skills/...`, so a Kiro or Codex install ran the Claude copy if one existed and found nothing otherwise. `SKILL_DIR` is no longer read.
+
 ## 0.1.2 (2026-12-24)
 
 ### Fixed

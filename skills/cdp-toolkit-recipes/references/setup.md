@@ -2,7 +2,7 @@
 
 Setup, connectivity and environment: install, aggregator down, debug port, stale server, dead port, verifying HTML under node, `open` vs `new_page`, WebFetch, basic auth.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## Install / setup
 
@@ -137,11 +137,11 @@ retry argument shapes. Go straight to the raw CDP fallback above with the bundle
 B="${CDP_BASE:-http://127.0.0.1:9222}"
 ID=$(curl -s -X PUT "$B/json/new?<url>" | python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])')
 curl -s "$B/json/activate/$ID"; open -a <browser>          # only when the human must see the tab
-bun ~/.claude/skills/cdp-toolkit-recipes/scripts/raw-eval.ts "$ID" 'location.href'
-bun ~/.claude/skills/cdp-toolkit-recipes/scripts/raw-eval.ts "$ID" @/tmp/<slug>/step.js   # async IIFE in a file
+bun "<skill-dir>/scripts/raw-eval.ts" "$ID" 'location.href'
+bun "<skill-dir>/scripts/raw-eval.ts" "$ID" @/tmp/<slug>/step.js   # async IIFE in a file
 ```
 
-**Screenshot with no gateway:** `bun ~/.claude/skills/cdp-toolkit-recipes/scripts/raw-screenshot.ts "<url>" ~/<shared-dir>/<x>.png [waitMs=9000]` opens its own tab, captures, closes it. Retina makes it 2x (2352 px wide); `sips -Z 1400` before Read. Pace Google pages 15 s or more apart, one at a time (the user flagged a 3 s batch of five map pages as bot bait, 2026-11-18).
+**Screenshot with no gateway:** `bun "<skill-dir>/scripts/raw-screenshot.ts" "<url>" ~/<shared-dir>/<x>.png [waitMs=9000]` opens its own tab, captures, closes it. Retina makes it 2x (2352 px wide); `sips -Z 1400` before Read. Pace Google pages 15 s or more apart, one at a time (the user flagged a 3 s batch of five map pages as bot bait, 2026-11-18).
 
 Three things that came with it the same day:
 

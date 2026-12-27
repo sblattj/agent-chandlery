@@ -2,7 +2,7 @@
 
 Filling inputs: React/MUI controlled inputs, contenteditable, masked date/tel, required flags, scroll lock, multi-step forms, hidden duplicate fields, Salesforce, multi-panel settings.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## REPLACING all text in a rich-text contenteditable (ProseMirror / TipTap / Lexical): a DOM Range selection is IGNORED, so the paste APPENDS
 

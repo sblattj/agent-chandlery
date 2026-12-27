@@ -8,6 +8,8 @@ swarm-prompt (old name), write a prompt for parallel sub-agents, generate a rese
 
 # writing-an-orchestrator-fan-out-prompt: author a fan-out orchestrator prompt
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Use when the user wants a prompt (text they hand to another agent) that spawns a swarm of
 parallel sub-agents and then merges the results. The output is the prompt, not the swarm run,
 unless they ask you to launch it. Default behavior: build the prompt, scrub internal
@@ -30,7 +32,7 @@ identifiers, save it to a file, print it.
    round number. Note the rough agent count so the user can judge spend.
 5. **Fill the template** (Prompt skeleton below) with the shape's specifics.
 6. **Save + emit.** Pipe the finished prompt through the helper, then show it:
-   `${SKILL_DIR:-~/.claude/skills/writing-an-orchestrator-fan-out-prompt}/save-prompt.sh <slug> <<'EOF' ... EOF`
+   `"<skill-dir>/save-prompt.sh" <slug> <<'EOF' ... EOF`
    It writes `${XDG_DATA_HOME:-~/.local/share}/swarm-prompts/<slug>.prompt.md` (override the
    directory with `PROMPTS_DIR=`).
 7. **Offer the next move** (launch it via Workflow/Agent, tune lane count, or adjust scrub).

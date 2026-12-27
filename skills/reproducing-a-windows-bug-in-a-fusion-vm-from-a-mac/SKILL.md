@@ -10,12 +10,14 @@ repro this on windows, field user is on windows, drive the windows VM, we have 0
 
 # reproducing-a-windows-bug-in-a-fusion-vm-from-a-mac
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Run a repro inside a VMware Fusion Windows VM from the Mac terminal (no RDP, no clicking), with output you can see at every step. The worked example is a Kiro hook repro: does a preToolUse "gate" hook that should block a shell command actually block it on Windows?
 
 ## Do this
 
 ```bash
-W=${SKILL_DIR:-~/.claude/skills/reproducing-a-windows-bug-in-a-fusion-vm-from-a-mac}/win.sh
+W="<skill-dir>/win.sh"
 $W create                 # no VM yet: build Win11 arm64 from ~/Downloads/Windows11_Client_arm64_*.iso, no clicks (~10 min)
 $W up                     # start the VM if stopped, wait until guest exec answers
 $W status                 # VM up? guest exec works? Y: mapped to the mirror?

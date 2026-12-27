@@ -2,7 +2,7 @@
 
 Calendars, grids, payments, captcha: availability forms, FullCalendar/react-big-calendar, Google Calendar, payment iframes, Load More lists, `solve_captcha`, virtualized grids.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## Multi-step availability forms
 

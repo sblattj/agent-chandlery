@@ -9,13 +9,15 @@ cbm-index (old name)
 
 # indexing-a-repo-into-codebase-memory: fitted .cbmignore + full index
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 `fast`/`moderate` modes silently add skip dirs (`docs`, `examples`, `testdata`, `.claude`, `scripts`, `bin`, ...) and filename filters (tests, `.d.ts`, lockfiles, `.min.js`). For prompt-pack, plugin, and docs-heavy repos that is the payload. Default to **full** and control noise with `.cbmignore` instead.
 
 ## Workflow
 
 1. **Survey** the repo before deciding anything:
    ```bash
-   ${SKILL_DIR:-~/.claude/skills/indexing-a-repo-into-codebase-memory}/scripts/survey.sh <repo> [top-n]
+   "<skill-dir>/scripts/survey.sh" <repo> [top-n]
    ```
    Read: top-level and second-level hotspots, extension mix, noise candidates, files >300K, duplicated mirror trees, existing `.gitignore`/`.cbmignore`.
 
@@ -58,7 +60,7 @@ cbm-index (old name)
 
 ## Gotchas
 
-- Index refused with "pre-coordination or unverified CBM generation is active": the coordinator is wedged by orphaned marker files in its /tmp coordination dir, and a daemon restart doesn't clear them (only a reboot did). Run `${SKILL_DIR:-~/.claude/skills/indexing-a-repo-into-codebase-memory}/scripts/cbm-unwedge.sh --dry-run` to see the markers, then `cbm-unwedge.sh --reindex <repo...>` (stops the permanent daemon, backs up and clears the coordination dir, respawns, reindexes full, sequentially). Index DBs are never touched. Still happened on 0.11.0.
+- Index refused with "pre-coordination or unverified CBM generation is active": the coordinator is wedged by orphaned marker files in its /tmp coordination dir, and a daemon restart doesn't clear them (only a reboot did). Run `"<skill-dir>/scripts/cbm-unwedge.sh" --dry-run` to see the markers, then `cbm-unwedge.sh --reindex <repo...>` (stops the permanent daemon, backs up and clears the coordination dir, respawns, reindexes full, sequentially). Index DBs are never touched. Still happened on 0.11.0.
 - Updating cbm: `install.sh` exits 1 when it won't rewrite `~/.codex/config.toml` or OpenCode agent files, but the binary still updates. Check `codebase-memory-mcp --version` before retrying. Running sessions keep the old server (MCP shows CONNECTION_CLOSED); restart them.
 - Throwaway indexes (one-off audits, scratch clones, replay sandboxes, PR worktrees): `delete_project` them as soon as the task's answer is written. One repo audit indexed every checkout as its own project and left 570 `audit-*` indexes (26 GB of a 35 GB cache) after the checkouts were deleted. Sweep: `list_projects`, and any project whose `root_path` no longer exists is an orphan; delete it (or `rm ~/.cache/codebase-memory-mcp/<name>.db` with no server writing).
 - Index worktrees of the same repo separately (a second worktree on trunk next to the main checkout on a feature branch), each with its own git-excluded `.cbmignore`.

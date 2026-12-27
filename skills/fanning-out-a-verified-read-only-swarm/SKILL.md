@@ -9,13 +9,15 @@ swarm (old name)
 
 # fanning-out-a-verified-read-only-swarm
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 **No Workflow tool in your client (OpenCode and others):** don't use this file; read `opencode.md` in this folder and follow it.
 
 Read-only fan-out that returns verified claims. Its sibling `fanning-out-parallel-writers-with-verified-changes` (formerly `/xx`) is the write-capable version, built on the same engine.
 
 Usage: `/fanning-out-a-verified-read-only-swarm <goal> [--compare] [--claims <file>] [--drift <runA> <runB>...] [--runs N]`
 
-Helpers live in `${SKILL_DIR:-~/.claude/skills/fanning-out-a-verified-read-only-swarm}`: `swarm.workflow.js` (the engine) and `swarm.py` (save, drift, ls).
+Helpers live in `<skill-dir>`: `swarm.workflow.js` (the engine) and `swarm.py` (save, drift, ls).
 
 ## Do this
 
@@ -28,14 +30,14 @@ Helpers live in `${SKILL_DIR:-~/.claude/skills/fanning-out-a-verified-read-only-
    - **Big fan-outs: one file per unit.** Inline prompts for 60 units came to 97KB and the Workflow call would not take them. Write the shared rules once (`_INSTRUCTIONS.md`), one input file per unit (`<id>.json`), and keep each `prompt` to one line: "Read /abs/_INSTRUCTIONS.md, then /abs/<id>.json". Same fix for 50 reconcile units (32KB). `fitting-a-50-plus-task-fan-out-under-workflow-limits` does this for you.
 3. **Run it** (the Workflow tool wants an absolute path: expand `~` to your home directory):
    ```
-   Workflow({ scriptPath: "<home>/.claude/skills/fanning-out-a-verified-read-only-swarm/swarm.workflow.js",
+   Workflow({ scriptPath: "<skill-dir>/swarm.workflow.js",
      args: { goal, mode: "read", compare: <--compare given>,
              units: [{ id, prompt, tier, needs_mcp? }] } })
    ```
    For verify-only (fact-checking an existing report or list), pass `claims: [{ claim, evidence, key? }]` instead of `units`.
    Optional args: `verify_tier` (default haiku), `compare_tier` (default the other of haiku/sonnet), `synth: false` to skip the rollup.
 4. **Save the run, then report:**
-   - `python3 ${SKILL_DIR:-~/.claude/skills/fanning-out-a-verified-read-only-swarm}/swarm.py save <runId> --slug <topic>`
+   - `python3 "<skill-dir>/swarm.py" save <runId> --slug <topic>`
    - Report `stats` plus `summary`. With `--compare`, list every disagreement: a single verifier's "confirmed" is weaker than a double-confirmed one.
 5. **Drift (reliability):**
    - Rerun the same script and args, or pass `--runs N` to launch N runs. Each rerun needs a nonce in `goal` (for example `goal + " [run 2]"`), or resume caching replays run 1.

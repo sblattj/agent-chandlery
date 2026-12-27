@@ -9,13 +9,15 @@ pr-logic-trail (old name)
 
 # walking-a-pr-logic-diff-in-request-order
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 GitHub shows a PR file by file, alphabetically, tests mixed in. This shows only production code, in call order, with the impact of each change tagged.
 
 ## Do this
 
 1. **Prep** (read-only; needs `gh` auth for the repo):
    ```bash
-   ${SKILL_DIR:-~/.claude/skills/walking-a-pr-logic-diff-in-request-order}/scripts/trail.py prep <pr> --repo <owner/name> --out <out-dir>/pr-<n>-trail
+   "<skill-dir>/scripts/trail.py" prep <pr> --repo <owner/name> --out <out-dir>/pr-<n>-trail
    ```
    Writes `logic.diff`, `hunks.md` (every logic hunk as `file [idx] +a -r header`, plus the excluded test files) and a `stops.json` skeleton. `--force` overwrites an edited `stops.json`.
 2. **Read the logic diff** (`logic.diff`) in full. Before tagging anything shared, check the PR head for who else calls it (fetch `pull/<n>/head`, then grep or the `codebase-memory` graph). A change pitched as feature-only once turned out to hit production because the helper it touched was also called by the main build path.
@@ -31,7 +33,7 @@ GitHub shows a PR file by file, alphabetically, tests mixed in. This shows only 
    - `live` (optional, use it when any `prod` exists): `{title, nav, note, rows:[[case, before, after]], st}`, a base vs PR table for the live impact. The note and rows accept inline HTML (`<code>`).
 4. **Render**:
    ```bash
-   ${SKILL_DIR:-~/.claude/skills/walking-a-pr-logic-diff-in-request-order}/scripts/trail.py render <dir> --out <out-dir>/pr-<n>-logic-trail.html
+   "<skill-dir>/scripts/trail.py" render <dir> --out <out-dir>/pr-<n>-logic-trail.html
    ```
    Render refuses on unassigned or duplicate hunks, unknown files, or a bad impact. It prints totals; quote those, don't recount by hand.
 5. **Hand it over.** Give the user the local HTML path. Publish it only if they ask, through whatever page-sharing your client offers; republish to the same path to keep a stable URL. The template loads web fonts from Google Fonts and falls back to system fonts offline.

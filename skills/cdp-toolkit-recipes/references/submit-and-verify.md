@@ -2,7 +2,7 @@
 
 Submitting and proving state: multi-task portals, auditing settings pages, submit success claims, fresh-context re-reads, outward-facing submits, settings tables.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## Multi-task portals: find the STATUS/overview page and enumerate ALL tasks before declaring the form "done"
 

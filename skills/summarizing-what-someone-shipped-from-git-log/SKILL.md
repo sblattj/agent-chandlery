@@ -9,12 +9,14 @@ work-overview-from-git-log (old name)
 
 # Work Overview (single person, local repos, terminal)
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Answers "high-level overview of <person>'s work from <date> til now" for a given set of local repos. Reads git history and writes a per-repo thematic narrative plus an overall arc.
 
 ## Do this
 
 ```bash
-O=${SKILL_DIR:-~/.claude/skills/summarizing-what-someone-shipped-from-git-log}/overview.sh
+O="<skill-dir>/overview.sh"
 bash $O --since 2026-09-01 ~/dev/acme-api ~/dev/acme-web
 SINCE=2026-08-01 AUTHOR='Doe' REPOS="$HOME/dev/acme-api" bash $O
 bash $O --ticket-re 'PROJ-[0-9]+' ~/dev/acme-api      # tracker ids in your own format

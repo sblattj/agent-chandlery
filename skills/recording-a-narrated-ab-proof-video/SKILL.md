@@ -5,6 +5,8 @@ description: "Make a narrated A/B proof video of a PR or feature: record each si
 
 # Narrated A/B video
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 ## More triggers
 
 narrated-ab-video (old name), video walkthrough of the PR, make a demo recording, voiceover demo, record both stacks, explainer video, no drawtext filter, Playwright recordVideo, headless shell missing
@@ -16,7 +18,7 @@ Built for macOS on Apple Silicon (`say`, the Playwright cache under `~/Library/C
 ## Do this
 
 ```bash
-S=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/recording-a-narrated-ab-proof-video}}
+S="<skill-dir>"
 $S/preflight.sh /tmp/vid                                  # chromium, playwright ffmpeg, ffmpeg, say voice
 bun $S/record.ts a.json raw/a-run                         # one scenario per side (copy examples/scenario.json)
 bun $S/record.ts b.json raw/b-run

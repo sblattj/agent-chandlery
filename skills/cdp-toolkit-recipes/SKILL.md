@@ -5,6 +5,8 @@ description: "Load before the first cdp-toolkit call in every browser-driving se
 
 # cdp-toolkit Recipes
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 General mechanics traps for the raw-CDP browser driver (`mcp__cdp-toolkit__*` in Claude Code; OpenCode behind an MCP gateway, if you run one, sees it as `mcp__<gateway>__cdp-toolkit_*`). Site-agnostic: every recipe below is about the driver and the framework it is pointed at, not about any particular site.
 
 ## Reaching tools in 3.0 (gateway default)
@@ -92,7 +94,7 @@ Three more generic traps from the same session:
 
 ## Reference index: load only the file your symptom points at
 
-All files live in your skills directory, under `~/.claude/skills/cdp-toolkit-recipes/references/`. Read the whole file you pick; each one is 14–29 KB.
+All files are in `<skill-dir>/references/`. Read the whole file you pick; each one is 14–29 KB.
 
 | Symptom / task | File |
 |---|---|
@@ -108,6 +110,6 @@ All files live in your skills directory, under `~/.claude/skills/cdp-toolkit-rec
 | Availability/calendar grids, Google Calendar, payment iframes, "Load More" lists, captchas (`solve_captcha`) | `calendars-captcha-payments.md` |
 
 To find a section someone cited by name ("see cdp-toolkit-recipes, 'Screenshot fidelity on long pages'"):
-`grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md | grep -i '<words from the name>'`
+`grep -n '^##' "<skill-dir>"/references/*.md | grep -i '<words from the name>'`
 
 `scripts/inject-secret.py` is the secret-injection helper that `secrets-and-login.md` describes.

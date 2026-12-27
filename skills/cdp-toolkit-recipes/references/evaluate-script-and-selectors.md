@@ -2,7 +2,7 @@
 
 `evaluate_script` and reading/selecting the DOM: invoke-don't-define, timeouts and loops, backgrounded tabs, heavy walks, sentinels, visibility checks, selectors, coordinates, per-row ids.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## A read came back too early: every cdp call acts ONCE and returns, nothing auto-waits or retries
 

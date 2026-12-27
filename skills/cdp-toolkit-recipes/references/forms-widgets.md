@@ -2,7 +2,7 @@
 
 Widgets: open shadow roots, v-select, native select, react-select, Radix/shadcn and Angular Material checkboxes/radios, file upload (TCC), drag and drop.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## Open shadow roots (`<ds-input>` and friends): `document.querySelector` finds only the HOST, and `document.activeElement` reports the HOST too
 

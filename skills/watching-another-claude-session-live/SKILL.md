@@ -9,12 +9,14 @@ watch-claude-session (old name)
 
 # watching-another-claude-session-live
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Read-only window into another session's `~/.claude/projects/<dir>/<uuid>.jsonl`.
 
 ## Do this
 
 ```bash
-W=${SKILL_DIR:-~/.claude/skills/watching-another-claude-session-live}/watch.sh
+W="<skill-dir>/watch.sh"
 $W find ~/clone/acme-api          # newest transcript for that repo dir (or pass a uuid)
 $W catchup ~/clone/acme-api 40    # last 40 USER/TOOL/TOOL_ERR lines (history before the watch)
 ```
@@ -22,7 +24,7 @@ $W catchup ~/clone/acme-api 40    # last 40 USER/TOOL/TOOL_ERR lines (history be
 Then arm a Monitor (not a background Bash) on the live stream:
 
 ```
-Monitor  command: ${SKILL_DIR:-~/.claude/skills/watching-another-claude-session-live}/watch.sh live ~/clone/acme-api
+Monitor  command: "<skill-dir>/watch.sh" live ~/clone/acme-api
          description: "<repo> session <uuid8>: prompts, replies, tool calls, errors"
 ```
 

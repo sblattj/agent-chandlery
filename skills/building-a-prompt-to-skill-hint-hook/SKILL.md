@@ -9,13 +9,15 @@ skill-hint-hook (old name)
 
 # building-a-prompt-to-skill-hint-hook
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 A parked design: build it only when `ab-testing-whether-skills-still-trigger` shows recall dropping after hiding more skills. The retriever prototype below works today; the hook around it is the remaining work.
 
 In plain words: Claude sees mostly skill names; a tiny script reads each prompt and whispers "try ticket-lookup" only when it's a clear match.
 
 ## Do this
 ```bash
-python3 ${SKILL_DIR:-~/.claude/skills/building-a-prompt-to-skill-hint-hook}/scripts/retriever.py "pull ticket 1234" 3   # zero deps, ~6ms
+python3 "<skill-dir>/scripts/retriever.py" "pull ticket 1234" 3   # zero deps, ~6ms
 # -> [('ticket-lookup', 17.97), ('standup-to-tracker', 6.34), ...]
 ```
 It indexes every `SKILL.md` under `~/.claude/skills` (or `$SKILLS_DIR` if set).

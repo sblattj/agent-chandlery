@@ -2,7 +2,7 @@
 
 Network and downloads: authenticated downloads, dataset export, fiber/query reuse, GraphQL/APQ, network request buffers, interception, status 0, base64 ids, CDN, content negotiation, data: images.
 
-An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' ~/.claude/skills/cdp-toolkit-recipes/references/*.md`.
+An "above"/"below" pointer that isn't in this file points at a sibling file: `grep -n '^##' "<skill-dir>"/references/*.md`.
 
 ## The CHEAPEST authenticated download: navigate straight at the file endpoint, and `net::ERR_ABORTED` means it WORKED
 

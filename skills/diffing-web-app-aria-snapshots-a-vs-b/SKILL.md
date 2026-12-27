@@ -9,6 +9,8 @@ cdp-route-snapshots (old name)
 
 # diffing-web-app-aria-snapshots-a-vs-b
 
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+
 Answers "do these screens render the same on A and B" from the accessibility tree, not pixels.
 
 Needs the `cdp` CLI from the `cdp-toolkit` package on PATH, and a browser with its remote debugging port open.
@@ -16,7 +18,7 @@ Needs the `cdp` CLI from the `cdp-toolkit` package on PATH, and a browser with i
 ## Do this
 
 ```bash
-S=${CLAUDE_SKILL_DIR:-${SKILL_DIR:-~/.claude/skills/diffing-web-app-aria-snapshots-a-vs-b}}/snap.py
+S="<skill-dir>/snap.py"
 python3 $S http://localhost:5181 out/A /overview /agents /settings --api '^/(api|service)/'
 python3 $S http://localhost:5182 out/B /overview /agents /settings --api '^/(api|service)/'
 python3 $S --diff out/A out/B        # per route: same / DIFF + unified diff; exit 1 on any diff
