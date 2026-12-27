@@ -8,7 +8,7 @@ swarm-prompt (old name), write a prompt for parallel sub-agents, generate a rese
 
 # writing-an-orchestrator-fan-out-prompt: author a fan-out orchestrator prompt
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Use when the user wants a prompt (text they hand to another agent) that spawns a swarm of
 parallel sub-agents and then merges the results. The output is the prompt, not the swarm run,

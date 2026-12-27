@@ -5,7 +5,7 @@ description: Use when writing any subagent dispatch prompt, Workflow agent() bri
 
 # Writing seat briefs
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 The full measured text of every rule is in `rules/` next to this file. Read a rule's file whenever your brief touches that topic; this file is the checklist, the label index, and the one gate block a claim-gate hook, if you run one, parses.
 A brief is a set of claims, and every claim a seat cannot re-derive is one it will re-derive at your expense or act on wrongly.

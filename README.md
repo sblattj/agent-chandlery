@@ -5,7 +5,7 @@
 A chandlery is the shop that outfits a ship before it sails. This one outfits coding agents: plain `SKILL.md` folders any skills-aware client can load, plus a zero-dependency CLI to install them and run a goal loop.
 
 ```bash
-npx github:sblattj/agent-chandlery#v0.1.3 install --client claude --client kiro --dry-run    # first: see what it would write; writes nothing
+npx github:sblattj/agent-chandlery#v0.1.3 install --client claude --client kiro --dry-run    # first: shows what it would write, and writes nothing
 npx github:sblattj/agent-chandlery#v0.1.3 install --client claude --client kiro              # into ./.claude/skills and ./.kiro/skills
 npx github:sblattj/agent-chandlery#v0.1.3 list
 npx github:sblattj/agent-chandlery#v0.1.3 goal set "make the test suite pass" --success "npm test exits 0"
@@ -138,7 +138,7 @@ A later `chandlery install` then treats the folder as its own and replaces it, l
 
 ### Copy or link
 
-On a managed machine, copy (the default). A copy changes only when you install or copy again. `--link` symlinks the skill folders to a clone, so a `git pull` or checkout there changes the scripts your agent runs, with no review step. If you want that anyway, link from a clone you keep (not through `npx`, which would link into npm's cache):
+On a managed machine, copy (the default). A copy changes only when you install or copy again. `--link` symlinks the skill folders to a clone, so whatever changes the clone (checking out another tag, or `git pull` on a branch) changes the scripts your agent runs, with no review step. If you want that anyway, link from a clone you keep (not through `npx`, which would link into npm's cache):
 
 ```bash
 node ~/agent-chandlery-v0.1.3/bin/chandlery.mjs install --client claude --scope user --link

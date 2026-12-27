@@ -9,7 +9,7 @@ skill-hint-hook (old name)
 
 # building-a-prompt-to-skill-hint-hook
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 A parked design: build it only when `ab-testing-whether-skills-still-trigger` shows recall dropping after hiding more skills. The retriever prototype below works today; the hook around it is the remaining work.
 

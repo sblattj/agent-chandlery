@@ -9,7 +9,7 @@ xx (old name)
 
 # fanning-out-parallel-writers-with-verified-changes
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Same engine as `fanning-out-a-verified-read-only-swarm` (`<skill-dir>/../fanning-out-a-verified-read-only-swarm/swarm.workflow.js`), run with `mode: "write"`. Usage: `/fanning-out-parallel-writers-with-verified-changes <goal> [--compare]`.
 

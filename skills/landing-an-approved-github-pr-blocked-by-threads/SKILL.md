@@ -9,7 +9,7 @@ resolve-pr-threads-and-conflicts-and-merge (old name), approved but can't merge,
 
 # Land an approved PR blocked by threads
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 One script takes an approved PR from BLOCKED to MERGED, and never merges one with 0 approvals, a standing changes-request or an open `Hold:` thread. Needs `zsh`, `gh` and `jq`.
 
@@ -17,9 +17,9 @@ One script takes an approved PR from BLOCKED to MERGED, and never merges one wit
 
 ```bash
 L="<skill-dir>/land.sh"
-$L <pr> --dry-run                                     # repo = the cwd's (gh repo view); lists threads with no reply (exit 2)
-$L <pr> -R owner/repo --dry-run                       # any other repo
-$L <pr> -R owner/repo --replies replies.json          # post replies, resolve, update branch, merge, wait (default 600s)
+"$L" <pr> --dry-run                                     # repo = the cwd's (gh repo view); lists threads with no reply (exit 2)
+"$L" <pr> -R owner/repo --dry-run                       # any other repo
+"$L" <pr> -R owner/repo --replies replies.json          # post replies, resolve, update branch, merge, wait (default 600s)
 ```
 
 `replies.json` is `[{"cid":"<thread's first comment databaseId>","body":"markdown"}]`. The dry run prints each thread URL; the id is the number after `discussion_r`. Log: `/tmp/land-pr/<repo>-<pr>.log` (override with `LOG=`).

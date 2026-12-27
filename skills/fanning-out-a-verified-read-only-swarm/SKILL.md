@@ -9,7 +9,7 @@ swarm (old name)
 
 # fanning-out-a-verified-read-only-swarm
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 **No Workflow tool in your client (OpenCode and others):** don't use this file; read `opencode.md` in this folder and follow it.
 

@@ -9,7 +9,7 @@ draw a diagram, diagram this, architecture diagram, flow diagram, sequence diagr
 
 # Drawing an Excalidraw diagram in the default browser from generated JSON
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 S-T: Excalidraw is a whiteboard web app with a hand-drawn look. Instead of dragging boxes with the mouse, a script writes the drawing as JSON and pushes it into the open tab, so the result stays fully editable by hand afterwards.
 

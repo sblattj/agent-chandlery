@@ -8,7 +8,7 @@ peer-relay (old name), let the other session know, what is the peer doing, cross
 
 # relaying-a-go-ahead-to-another-claude-session
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Checks state before you relay, so the message isn't stale, and words it so the peer can't misread it.
 
@@ -44,9 +44,9 @@ Use the [official cross-session messaging documentation](https://code.claude.com
 1. **Check what's already true** (read-only):
    ```bash
    C="<skill-dir>/check.sh"
-   $C tag v1.2.0-rc.3       # tag exists? its publish build
-   $C pr <id>               # status, draft, merged when/by, merge commit
-   $C build <id>            # status, result, branch, commit
+   "$C" tag v1.2.0-rc.3       # tag exists? its publish build
+   "$C" pr <id>               # status, draft, merged when/by, merge commit
+   "$C" build <id>            # status, result, branch, commit
    ```
    `check.sh` speaks Azure DevOps (needs `az login`). Run it inside the target repo (org/project/repo come from its ADO remote) or set `R`, `ADO_ORG`, `ADO_PROJECT`, `ADO_REPO`. If the user's agent instructions file (AGENTS.md / CLAUDE.md) names defaults, use them; otherwise ask. On GitHub the same checks are `git ls-remote --tags origin <tag>`, `gh pr view <n> --json state,isDraft,mergedAt,mergedBy` and `gh run view <id>`. Check work items and published versions in your tracker / registry the same way.
 2. If it's already done, **tell the user** and don't relay. If not, send with `SendMessage` (`notify_when_idle: true` when you'll need the outcome) using:

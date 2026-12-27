@@ -9,14 +9,14 @@ real-start-tokens (old name)
 
 # measuring-claude-session-start-tokens
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 ```bash
 S="<skill-dir>/scripts/start_tokens.py"
-python3 $S                 # newest 5 fresh interactive sessions of THIS project (cwd)
-python3 $S --all-projects  # across every project
-python3 $S --last 20       # more history
-python3 $S X.jsonl         # specific sessions
+python3 "$S"                 # newest 5 fresh interactive sessions of THIS project (cwd)
+python3 "$S" --all-projects  # across every project
+python3 "$S" --last 20       # more history
+python3 "$S" X.jsonl         # specific sessions
 #   --dir ~/.claude/projects/<proj>   one project   --project PATH   --all-entrypoints   include -p/sdk   --json
 # honors CLAUDE_CONFIG_DIR; helper lib/ccpaths.py ships beside scripts/
 ```

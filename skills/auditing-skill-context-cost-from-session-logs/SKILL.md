@@ -9,7 +9,7 @@ skill-diet-audit (old name), run context-diet audit, monthly skill diet report e
 
 # auditing-skill-context-cost-from-session-logs
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Monthly check that keeps the skills listing small as skills pile up.
 
@@ -19,9 +19,9 @@ In plain words: every listed skill's description rides along in every session. T
 ```bash
 P="<skill-dir>/scripts"
 C=/tmp/skill-diet/skills-usage.csv; mkdir -p "$(dirname "$C")"
-python3 $P/skill-usage.py --all-projects -o $C   # scans every project (default is only the cwd project), interactive sessions only (--include-headless for -p), about 1 min
-python3 $P/audit.py $C            # table: Now vs Suggest per skill, over-cap descriptions, listed descriptions naming a hidden skill; --cap 600 --rare 3 --new-days 30 [--hide]
-python3 $P/skill-lint.py ~/.claude/skills --settings ~/.claude/settings.json   # fully listed skills over the 600-char cap
+python3 "$P/skill-usage.py" --all-projects -o $C   # scans every project (default is only the cwd project), interactive sessions only (--include-headless for -p), about 1 min
+python3 "$P/audit.py" $C            # table: Now vs Suggest per skill, over-cap descriptions, listed descriptions naming a hidden skill; --cap 600 --rare 3 --new-days 30 [--hide]
+python3 "$P/skill-lint.py" ~/.claude/skills --settings ~/.claude/settings.json   # fully listed skills over the 600-char cap
 ```
 All scripts are standard-library Python, read-only, and honor `$CLAUDE_CONFIG_DIR` (default `~/.claude`).
 

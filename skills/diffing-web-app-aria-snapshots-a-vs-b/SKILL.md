@@ -9,7 +9,7 @@ cdp-route-snapshots (old name)
 
 # diffing-web-app-aria-snapshots-a-vs-b
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Answers "do these screens render the same on A and B" from the accessibility tree, not pixels.
 
@@ -19,9 +19,9 @@ Needs the `cdp` CLI from the `cdp-toolkit` package on PATH, and a browser with i
 
 ```bash
 S="<skill-dir>/snap.py"
-python3 $S http://localhost:5181 out/A /overview /agents /settings --api '^/(api|service)/'
-python3 $S http://localhost:5182 out/B /overview /agents /settings --api '^/(api|service)/'
-python3 $S --diff out/A out/B        # per route: same / DIFF + unified diff; exit 1 on any diff
+python3 "$S" http://localhost:5181 out/A /overview /agents /settings --api '^/(api|service)/'
+python3 "$S" http://localhost:5182 out/B /overview /agents /settings --api '^/(api|service)/'
+python3 "$S" --diff out/A out/B        # per route: same / DIFF + unified diff; exit 1 on any diff
 ```
 
 Run an A vs A pair first (same build twice) to see which routes are noisy before trusting an A vs B diff.

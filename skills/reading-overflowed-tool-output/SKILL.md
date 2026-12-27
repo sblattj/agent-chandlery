@@ -9,7 +9,7 @@ big-tool-result (old name)
 
 # reading-overflowed-tool-output
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 `btr.py` finds and slices the files Claude Code writes when a tool result or Workflow return is too big to show inline.
 
@@ -17,11 +17,11 @@ big-tool-result (old name)
 
 ```
 B="<skill-dir>/btr.py"
-python3 -I $B ls [--sid SESSION] [-n 20]            # newest session: tool-results/*.txt and /tmp/claude-*/.../tasks/*.output, size + kind + first line
-python3 -I $B task TASKID --keys                      # a Workflow return: top-level keys with types and lengths
-python3 -I $B task TASKID --path stats                # one JSON path (a.b[0] syntax)
-python3 -I $B show FILE --grep REGEX --head 20        # any overflow file
-python3 -I $B show FILE --len
+python3 -I "$B" ls [--sid SESSION] [-n 20]            # newest session: tool-results/*.txt and /tmp/claude-*/.../tasks/*.output, size + kind + first line
+python3 -I "$B" task TASKID --keys                      # a Workflow return: top-level keys with types and lengths
+python3 -I "$B" task TASKID --path stats                # one JSON path (a.b[0] syntax)
+python3 -I "$B" show FILE --grep REGEX --head 20        # any overflow file
+python3 -I "$B" show FILE --len
 ```
 
 `show` and `task` unwrap the `{"result": ...}` wrapper and the `<persisted-output>` preview automatically. Read-only.

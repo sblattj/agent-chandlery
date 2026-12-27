@@ -9,7 +9,7 @@ big picture of how X works, how does it all connect, show me all of the componen
 
 # building-a-local-html-visual-explainer
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 `S="<skill-dir>"`
 
@@ -17,17 +17,17 @@ Two modes, same grounding. **Quick mode** for "what is X" / "explain X" / "where
 
 ## Quick mode
 
-1. Bridge the prose name to code identifiers (read-only): `$S/find-concept.sh "<term>" [code_root] [docs_root] [-a codeAlias ...]`. Roots: args, else `CODE_ROOT` / `DOCS_ROOT`, else the cwd repo and its `docs/`; the user's agent instructions may name defaults. Env: `MAX`, `BRIDGE_MAX`, `INCLUDE_TESTS=1`.
+1. Bridge the prose name to code identifiers (read-only): `"$S/find-concept.sh" "<term>" [code_root] [docs_root] [-a codeAlias ...]`. Roots: args, else `CODE_ROOT` / `DOCS_ROOT`, else the cwd repo and its `docs/`; the user's agent instructions may name defaults. Env: `MAX`, `BRIDGE_MAX`, `INCLUDE_TESTS=1`.
 2. Read the top definition file and the one call site that enforces it.
 3. Answer tight: one-line definition, why it exists, the exact snippet with `path:line` and the short SHA the script printed, a 3-6 step flow naming real classes, guards (only if in code), an `S-T:` line, then a closing question offering the next step (tests, run it live, page mode).
-4. Diagram only for 3+ actors, an async hop or a branch: a self-contained `.svg` with inline styles, real class names as labels, about 10 elements, same taste rules as below. Save it at `$S/sketch.sh path <slug> [topic]` with `.html` swapped for `.svg`, print the path, and keep the numbered flow in the text. Reuse diagram sources already in the docs (PlantUML, mermaid, `.excalidraw`) for actors and order. Bigger than about 10 elements: draw it in Excalidraw instead (`drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json`) and keep the `.excalidraw` file next to the SVG.
+4. Diagram only for 3+ actors, an async hop or a branch: a self-contained `.svg` with inline styles, real class names as labels, about 10 elements, same taste rules as below. Save it at `"$S/sketch.sh" path <slug> [topic]` with `.html` swapped for `.svg`, print the path, and keep the numbered flow in the text. Reuse diagram sources already in the docs (PlantUML, mermaid, `.excalidraw`) for actors and order. Bigger than about 10 elements: draw it in Excalidraw instead (`drawing-an-excalidraw-diagram-in-the-default-browser-from-generated-json`) and keep the `.excalidraw` file next to the SVG.
 
 ## Page mode
 
 1. Ground every claim in source (file:line); anything unchecked goes in an `Unverified:` footer.
-2. `$S/sketch.sh path <slug> [topic]` picks the file: `$SKETCH_DIR/<topic>/` if set, else a gitignored repo `tmp/`, else `~/sketches/`.
+2. `"$S/sketch.sh" path <slug> [topic]` picks the file: `$SKETCH_DIR/<topic>/` if set, else a gitignored repo `tmp/`, else `~/sketches/`.
 3. Copy the structure and CSS tokens of `$S/reference.html` (X vs Y, ownership legend, side-by-side table, numbered "one request, both worlds" steps) or `$S/reference-code.html` (code-to-code mapping). Replace the content, keep the classes.
-4. `$S/sketch.sh check <file.html>` lints, screenshots light + dark and opens it. Read both PNGs and fix overlaps before handing over the path. Env: `SKETCH_CHROME`, `SKETCH_NO_SHOT`, `SKETCH_NO_OPEN`, `SKETCH_WIDTH`, `SKETCH_HEIGHT`, `SKETCH_BANNED_RE`.
+4. `"$S/sketch.sh" check <file.html>` lints, screenshots light + dark and opens it. Read both PNGs and fix overlaps before handing over the path. Env: `SKETCH_CHROME`, `SKETCH_NO_SHOT`, `SKETCH_NO_OPEN`, `SKETCH_WIDTH`, `SKETCH_HEIGHT`, `SKETCH_BANNED_RE`.
 
 ## Gotchas
 

@@ -9,7 +9,7 @@ skill-trigger-ab (old name), synth only for these skills, mined positives too th
 
 # ab-testing-whether-skills-still-trigger
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Proves a skill-visibility change (name-only, hidden, a reworded description) didn't break which skill Claude picks.
 
@@ -17,12 +17,12 @@ Proves a skill-visibility change (name-only, hidden, a reworded description) did
 Scripts live in `scripts/` (shared helper `lib/ccpaths.py`). Full flag docs: `scripts/README.md`, or `-h` on any script. Self-tests (no network): `cd scripts && python3 -m unittest discover -s tests`.
 ```bash
 P="<skill-dir>/scripts"; W=${AB_WORK:-~/skill-ab}/ab-$(date +%m%d); mkdir -p $W
-python3 $P/mine.py ~/.claude/projects --all-projects --out $W/candidates.jsonl --days 30 --max-negatives 150   # interactive sessions only
-python3 $P/filter.py $W/candidates.jsonl --out $W/cases.jsonl --model claude-haiku-5-5   # Haiku 5.5 judge (--model required, bare haiku rejected) keeps standalone prompts
-python3 $P/make_arms.py --skills-dir ~/.claude/skills --out $W/arms --base-settings ~/.claude/settings.json \
+python3 "$P/mine.py" ~/.claude/projects --all-projects --out $W/candidates.jsonl --days 30 --max-negatives 150   # interactive sessions only
+python3 "$P/filter.py" $W/candidates.jsonl --out $W/cases.jsonl --model claude-haiku-5-5   # Haiku 5.5 judge (--model required, bare haiku rejected) keeps standalone prompts
+python3 "$P/make_arms.py" --skills-dir ~/.claude/skills --out $W/arms --base-settings ~/.claude/settings.json \
     --arm current --arm after --set 'after:some-skill=name-only'      # first --arm = baseline; ARM:GLOB=STATE, in order
-python3 $P/run.py --cases $W/cases.jsonl --arms $W/arms --out $W/results.jsonl --reps 2 --workers 6 --model sonnet   # resumable; tail -f $W/results.jsonl.progress
-python3 $P/report.py $W/results.jsonl                                 # Wilson 95% CI + paired McNemar vs the first arm
+python3 "$P/run.py" --cases $W/cases.jsonl --arms $W/arms --out $W/results.jsonl --reps 2 --workers 6 --model sonnet   # resumable; tail -f $W/results.jsonl.progress
+python3 "$P/report.py" $W/results.jsonl                                 # Wilson 95% CI + paired McNemar vs the first arm
 ```
 Optional: `synth.py` adds synthetic positives for skills with few real ones (excluded from recall by default); `quick_ab.py --prompts F --a A.json --b B.json` for a small hand-written check; `make_rename_arms.py` for name tests.
 For a narrow fix (one description), make a small cases file and point `--cases`/`--out` at it. Use `--reps 3`.

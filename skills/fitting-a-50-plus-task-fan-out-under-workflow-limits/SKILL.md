@@ -9,7 +9,7 @@ swarm-unit-pack (old name)
 
 # fitting-a-50-plus-task-fan-out-under-workflow-limits
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Turns `items.json` (a JSON array, each item with an `id`) into `BASE/<id>.json`, `BASE/_RULES.md`, `BASE/_units.json` and `BASE/_args.json` ready for `swarm.workflow.js` (from the `fanning-out-a-verified-read-only-swarm` skill).
 
@@ -17,8 +17,8 @@ Turns `items.json` (a JSON array, each item with an `id`) into `BASE/<id>.json`,
 
 ```
 P="<skill-dir>"
-python3 -I $P/pack.py items.json --base /tmp/<job> --rules RULES.md [--tier sonnet] [--goal TEXT] [--compare] [--mcp] [--prefix r]
-python3 -I $P/pack.py check /tmp/<job>/_args.json
+python3 -I "$P/pack.py" items.json --base /tmp/<job> --rules RULES.md [--tier sonnet] [--goal TEXT] [--compare] [--mcp] [--prefix r]
+python3 -I "$P/pack.py" check /tmp/<job>/_args.json
 ```
 
 Then `Workflow({scriptPath: "<skill-dir>/../fanning-out-a-verified-read-only-swarm/swarm.workflow.js", args: <contents of _args.json>})` (the Workflow tool wants an absolute path). `check` prints bytes per unit and warns above 30,000 bytes total.

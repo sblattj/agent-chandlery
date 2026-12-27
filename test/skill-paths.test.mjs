@@ -58,3 +58,13 @@ test("every skill that writes <skill-dir> says what it is", () => {
     assert.match(readFileSync(join(dir, "SKILL.md"), "utf8"), /`<skill-dir>` is the folder this `SKILL\.md` is in/, name);
   }
 });
+
+test("a variable holding the skill folder is quoted where it is used, so a folder with a space works", () => {
+  for (const name of readdirSync(SKILLS)) {
+    const text = readFileSync(join(SKILLS, name, "SKILL.md"), "utf8");
+    for (const [, v] of text.matchAll(/\b([A-Z])="<skill-dir>/g)) {
+      const bare = text.split("\n").filter((l) => new RegExp(`(?<!")\\$${v}\\b(?!/reference)`).test(l));
+      assert.deepEqual(bare, [], `${name}: $${v} unquoted`);
+    }
+  }
+});

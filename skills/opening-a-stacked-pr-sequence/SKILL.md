@@ -9,7 +9,7 @@ stack my PRs, chain of PRs, split this into stacked PRs, PR #2 shows PR #1's cha
 
 # Opening a stacked PR sequence
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Sets up a PR stack so every PR shows only its own changes, and tells you the exact fix for the next PR after a lower one merges.
 
@@ -17,9 +17,9 @@ Sets up a PR stack so every PR shows only its own changes, and tells you the exa
 
 ```bash
 S="<skill-dir>/stack.sh"
-$S plan add-login add-logout add-settings     # prints push + gh pr create lines, each based on the one below
-$S restack add-logout 123                     # after PR #123 merged: detects merge type, prints the fix
-$S restack add-logout b9097d2                 # same, with the lower PR's old tip SHA
+"$S" plan add-login add-logout add-settings     # prints push + gh pr create lines, each based on the one below
+"$S" restack add-logout 123                     # after PR #123 merged: detects merge type, prints the fix
+"$S" restack add-logout b9097d2                 # same, with the lower PR's old tip SHA
 ```
 
 Read-only: it prints commands, never pushes or rebases. Run it inside the clone (repo = the cwd's `origin`). Env: `BASE` (default: origin's default branch), `REMOTE` (default `origin`). The repo's real trunk wins (`develop`, `master`, ...); the user's agent instructions file (AGENTS.md / CLAUDE.md), if it names defaults, may list known bases.

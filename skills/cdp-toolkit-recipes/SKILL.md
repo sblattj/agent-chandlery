@@ -5,7 +5,7 @@ description: "Load before the first cdp-toolkit call in every browser-driving se
 
 # cdp-toolkit Recipes
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 General mechanics traps for the raw-CDP browser driver (`mcp__cdp-toolkit__*` in Claude Code; OpenCode behind an MCP gateway, if you run one, sees it as `mcp__<gateway>__cdp-toolkit_*`). Site-agnostic: every recipe below is about the driver and the framework it is pointed at, not about any particular site.
 

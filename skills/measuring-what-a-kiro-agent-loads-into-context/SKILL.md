@@ -9,7 +9,7 @@ kiro-context-probe (old name)
 
 # measuring-what-a-kiro-agent-loads-into-context
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Answers "which instructions does this Kiro agent start with?" from the session log, not from the docs (they disagreed once). Examples use `lean`, a trimmed custom agent; substitute your own agent names.
 
@@ -17,9 +17,9 @@ Answers "which instructions does this Kiro agent start with?" from the session l
 
 ```bash
 P="<skill-dir>/probe.sh"
-$P --agent lean --mark "<a heading from your rules>" CANARY_X   # V3: lists steering docs + chars, counts each mark
-$P --mark "<a heading from your rules>"                         # the default agent (chat.defaultAgent)
-$P --engine v2 --recall                          # V2 logs no steering: ask the model what it was told
+"$P" --agent lean --mark "<a heading from your rules>" CANARY_X   # V3: lists steering docs + chars, counts each mark
+"$P" --mark "<a heading from your rules>"                         # the default agent (chat.defaultAgent)
+"$P" --engine v2 --recall                          # V2 logs no steering: ask the model what it was told
 ```
 
 To test a mode, drop a canary into `~/.kiro/steering/` (`---\ninclusion: manual\n---\nCANARY_MANUAL_1\n`), probe, then **delete it right away**: it is live global steering for every Kiro session on the machine.

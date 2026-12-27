@@ -9,7 +9,7 @@ pr-logic-trail (old name)
 
 # walking-a-pr-logic-diff-in-request-order
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 GitHub shows a PR file by file, alphabetically, tests mixed in. This shows only production code, in call order, with the impact of each change tagged.
 

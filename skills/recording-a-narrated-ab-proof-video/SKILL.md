@@ -5,7 +5,7 @@ description: "Make a narrated A/B proof video of a PR or feature: record each si
 
 # Narrated A/B video
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 ## More triggers
 
@@ -19,11 +19,11 @@ Built for macOS on Apple Silicon (`say`, the Playwright cache under `~/Library/C
 
 ```bash
 S="<skill-dir>"
-$S/preflight.sh /tmp/vid                                  # chromium, playwright ffmpeg, ffmpeg, say voice
-bun $S/record.ts a.json raw/a-run                         # one scenario per side (copy examples/scenario.json)
-bun $S/record.ts b.json raw/b-run
-bun $S/cards.ts cards.json cards                          # title/evidence/verdict PNGs + banner-A/B.png
-python3 $S/build.py plan.json                             # [--voice Samantha] [--rate 182]
+"$S/preflight.sh" /tmp/vid                                  # chromium, playwright ffmpeg, ffmpeg, say voice
+bun "$S/record.ts" a.json raw/a-run                         # one scenario per side (copy examples/scenario.json)
+bun "$S/record.ts" b.json raw/b-run
+bun "$S/cards.ts" cards.json cards                          # title/evidence/verdict PNGs + banner-A/B.png
+python3 "$S/build.py" plan.json                             # [--voice Samantha] [--rate 182]
 open -a "QuickTime Player" demo.mp4                       # opens paused; never play it yourself
 ```
 

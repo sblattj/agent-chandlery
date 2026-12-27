@@ -11,7 +11,7 @@ Also: working inside a company/org repo and hit a limitation of a tool or framew
 
 # Scrub PII and open a GitHub issue as the repo owner
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Use this when you are working inside a company/org repo (for example `my-org/acme-api`) and want to file a bug or feature request against a **separate** tool/framework repo (typically one the user owns under their personal account, `<owner>` below) without leaking any employer, teammate, product, or personal identifiers, and without the company GitHub account (whatever login is on the local blocked-authors list) authoring it.
 
@@ -99,10 +99,10 @@ gh api repos/OWNER/REPO/issues/N/comments --jq '.[-1].user.login'   # must print
 A plain `git push` to a personal repo goes out under whatever credential git finds, which is usually the company one (a push to a personal repo once got a 403 because the active gh account was the work account; had it been allowed, it would have gone out under the wrong identity). Never push or open a PR on a personal repo with raw `git push` / `gh pr create`. Use:
 ```bash
 S="<skill-dir>/scripts/push_as_owner.sh"
-$S check                                   # who would act; refuses blocked owners and org repos
-$S push                                    # current branch, -u, as the repo owner
-$S push mybranch:main                      # fast-forward main (the "merge" for personal repos)
-$S pr --title "T" --body-file body.md      # PR as the owner (head = current branch, base = default)
+"$S" check                                   # who would act; refuses blocked owners and org repos
+"$S" push                                    # current branch, -u, as the repo owner
+"$S" push mybranch:main                      # fast-forward main (the "merge" for personal repos)
+"$S" pr --title "T" --body-file body.md      # PR as the owner (head = current branch, base = default)
 ```
 `push` also refuses if a commit about to go up has an author/committer email matching the local-only `~/.config/scrub/blocked-email-domains.txt` (override `$SCRUB_BLOCKED_EMAILS`; missing file = warning, check skipped), or the refspec fails `leak_lint.py`; `pr` lints title, head and body. The token is scoped to that one git/gh call via the environment and the active account is untouched. `--check-only` on `push`/`pr` runs every gate without acting.
 
@@ -118,8 +118,8 @@ plus the same block for the ssh remote form (`hasconfig:remote.*.url:` followed 
 `scripts/identity-guard.sh` enforces it:
 ```bash
 G="<skill-dir>/scripts/identity-guard.sh"
-$G --owner <owner> --email '<id>+<owner>@users.noreply.github.com' --ours '<owner>|<first>|<last>' --check   # report only
-$G --owner <owner> --email '<id>+<owner>@users.noreply.github.com' --ours '<owner>|<first>|<last>'           # fix
+"$G" --owner <owner> --email '<id>+<owner>@users.noreply.github.com' --ours '<owner>|<first>|<last>' --check   # report only
+"$G" --owner <owner> --email '<id>+<owner>@users.noreply.github.com' --ours '<owner>|<first>|<last>'           # fix
 ```
 For every checkout under `--roots` (default `~/dev ~/code ~/.wt`) whose origin is `github.com/<owner>/...`, it clears repo-local identities, writes the expected identity as `identity-guard.*` config keys, and symlinks `scripts/hooks/pre-commit` and `pre-push` into the common git dir (shared by all worktrees). An existing non-guard hook is left alone and reported. pre-commit refuses an author or committer that isn't `<owner> <email>`; pre-push refuses new commits whose name or email matches `--ours` (your name parts, so a commit made under the work identity is caught) but isn't the expected identity (`IDENTITY_GUARD_PUSH_ALLOW=1` for a reviewed rewrite). Run it after cloning a new personal repo. Pushes go through `push_as_owner.sh` above, which refuses company-domain commits too if the hooks were bypassed.
 

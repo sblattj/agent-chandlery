@@ -9,7 +9,7 @@ cbm-index (old name)
 
 # indexing-a-repo-into-codebase-memory: fitted .cbmignore + full index
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 `fast`/`moderate` modes silently add skip dirs (`docs`, `examples`, `testdata`, `.claude`, `scripts`, `bin`, ...) and filename filters (tests, `.d.ts`, lockfiles, `.min.js`). For prompt-pack, plugin, and docs-heavy repos that is the payload. Default to **full** and control noise with `.cbmignore` instead.
 

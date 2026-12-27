@@ -9,17 +9,17 @@ evidence-dump (old name)
 
 # snapshotting-shipped-work-since-a-date
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 ## Do this
 
 ```bash
 D="<skill-dir>/dump.sh"
-$D                                                     # cwd repo, last 30 days, git user.name
-$D --since 2026-09-01 --out ./evidence ~/dev/acme-api ~/dev/acme-web
-$D --author "Jane Doe" --gh-repo my-org/my-repo        # a GitHub repo with no local checkout
-ADO_ORG=<org URL> ADO_PROJECT='<project>' $D --ado-repo <repo>   # Azure DevOps, no checkout
-$D --ws ~/notes/meetings ~/dev/acme-api                # also list dated folders (YYYY-MM-DD-HHMM...)
+"$D"                                                     # cwd repo, last 30 days, git user.name
+"$D" --since 2026-09-01 --out ./evidence ~/dev/acme-api ~/dev/acme-web
+"$D" --author "Jane Doe" --gh-repo my-org/my-repo        # a GitHub repo with no local checkout
+ADO_ORG=<org URL> ADO_PROJECT='<project>' "$D" --ado-repo <repo>   # Azure DevOps, no checkout
+"$D" --ws ~/notes/meetings ~/dev/acme-api                # also list dated folders (YYYY-MM-DD-HHMM...)
 ```
 
 Nothing is baked in. Repos: args, else `EVIDENCE_REPOS` (space-separated), else the repo containing cwd (none: exit 2). Since: `--since` / `EVIDENCE_SINCE`, else 30 days ago. PR sources (the tracker) come from each repo's origin: GitHub remotes get `gh pr list`, Azure DevOps remotes (`https://<host>/<org>/<project>/_git/<repo>` or the `ssh.<host>:v3/<org>/<project>/<repo>` form) get `az repos pr list` with org/project parsed from the URL. `--gh-repo` / `--ado-repo` add sources without a checkout; `--ado-repo` needs env `ADO_ORG` (your Azure DevOps organization URL, as `az devops` expects it) and `ADO_PROJECT`. Author: `--author` / `EVIDENCE_AUTHOR`, else `git config --global user.name`. Notes folder: `--ws` / `EVIDENCE_WS`, else skipped.

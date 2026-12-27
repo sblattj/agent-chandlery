@@ -10,7 +10,7 @@ repro this on windows, field user is on windows, drive the windows VM, we have 0
 
 # reproducing-a-windows-bug-in-a-fusion-vm-from-a-mac
 
-`<skill-dir>` is the folder this `SKILL.md` is in, here and in the files beside it: use that folder's absolute path (your client shows it, or it is where you read this file from).
+`<skill-dir>` is the folder this `SKILL.md` is in, here and in the other files in this skill's folder: use that folder's absolute path (your client shows it, or it is where you read this file from).
 
 Run a repro inside a VMware Fusion Windows VM from the Mac terminal (no RDP, no clicking), with output you can see at every step. The worked example is a Kiro hook repro: does a preToolUse "gate" hook that should block a shell command actually block it on Windows?
 
@@ -18,21 +18,21 @@ Run a repro inside a VMware Fusion Windows VM from the Mac terminal (no RDP, no 
 
 ```bash
 W="<skill-dir>/win.sh"
-$W create                 # no VM yet: build Win11 arm64 from ~/Downloads/Windows11_Client_arm64_*.iso, no clicks (~10 min)
-$W up                     # start the VM if stopped, wait until guest exec answers
-$W status                 # VM up? guest exec works? Y: mapped to the mirror?
-$W bootstrap              # fresh VM only: roots + VC++ + Node + Git + kiro-cli + framework copy
-$W login                  # device-flow kiro-cli login in the VM; the USER allows it in the Mac browser
-$W pong my-agent          # visibility gate: version, whoami, agent list, "reply with pong"
-$W kiro agent,fix         # scenarios, progress streamed live, then per-hook verdicts
-$W verdicts agent         # re-read Kiro's per-hook exit code / timeout / blocked for one scenario
-$W ps -c "Get-Process kiro*"   # any ad-hoc PowerShell, output streamed back
+"$W" create                 # no VM yet: build Win11 arm64 from ~/Downloads/Windows11_Client_arm64_*.iso, no clicks (~10 min)
+"$W" up                     # start the VM if stopped, wait until guest exec answers
+"$W" status                 # VM up? guest exec works? Y: mapped to the mirror?
+"$W" bootstrap              # fresh VM only: roots + VC++ + Node + Git + kiro-cli + framework copy
+"$W" login                  # device-flow kiro-cli login in the VM; the USER allows it in the Mac browser
+"$W" pong my-agent          # visibility gate: version, whoami, agent list, "reply with pong"
+"$W" kiro agent,fix         # scenarios, progress streamed live, then per-hook verdicts
+"$W" verdicts agent         # re-read Kiro's per-hook exit code / timeout / blocked for one scenario
+"$W" ps -c "Get-Process kiro*"   # any ad-hoc PowerShell, output streamed back
 ```
 
 Inputs (nothing is baked in):
 - VM: `WIN_VMX` or `WIN_VM`, else the first VM under `~/Virtual Machines.localized`. Guest user `WIN_GU` (default `winrepro`, password in the keychain, service `reproducing-a-windows-bug-in-a-fusion-vm-from-a-mac`; `create` makes it). Staging: `WIN_SHARE` (default `~/winshare`, copied into the guest at `C:\winshare`, `Y:` in the VM). Elevated user: `WIN_SU` (default the built-in `Administrator`, same password).
 - Framework under test: `WIN_SRC`, else the git repo at cwd (copied to `Y:\fw-src`). A published build: `WIN_PKG_SPEC` / `WIN_NPM_REGISTRY` (see below).
-- Guest-op bound: `GOP_TIMEOUT` (seconds per vmrun guest op, default 300). Raise it for long installs, e.g. `GOP_TIMEOUT=1200 $W ps -c ...`; a non-number stops with exit 2.
+- Guest-op bound: `GOP_TIMEOUT` (seconds per vmrun guest op, default 300). Raise it for long installs, e.g. `GOP_TIMEOUT=1200 "$W" ps -c ...`; a non-number stops with exit 2.
 - Repro settings (written to `Y:\winrepro\repro.json` on every sync): `WIN_AGENT` (the kiro agent to run with `--agent`; empty = Kiro's default agent), `WIN_INIT_CMD` (installs your framework's `.kiro/` into each fresh probe repo, `{src}` = the framework copy, e.g. `node "{src}\bin\cli.js" init --kiro --force`; empty = copy `<src>\.kiro`), `WIN_GATE_MATCH` (regex that finds the gate hook's command, default `gate|guard`).
 - Login: `IDC_URL` / `IDC_REGION` (your IAM Identity Center start URL and region), needed by `login`.
 If the user's agent instructions file (AGENTS.md / CLAUDE.md) names defaults for these, use them; otherwise ask.
@@ -40,18 +40,18 @@ If the user's agent instructions file (AGENTS.md / CLAUDE.md) names defaults for
 Verify a **published** release (what field users install), not the checkout:
 
 ```bash
-$W up && $W pkg @acme/agent-framework@beta        # any npm spec; registry from $WIN_NPM_REGISTRY, else public npm
-$W pkg @acme/agent-framework@1.2.0-rc.3           # exact version
-WIN_NPM_REGISTRY=<Azure Artifacts npm feed URL> $W pkg @acme/agent-framework@beta   # Azure Artifacts (az token)
-WIN_NPM_REGISTRY=https://npm.pkg.github.com $W pkg @<owner>/agent-framework@1.0.0   # GitHub Packages (gh auth)
-$W kiro agent                                     # pkg already staged it in Y:\fw-src
+"$W" up && "$W" pkg @acme/agent-framework@beta        # any npm spec; registry from $WIN_NPM_REGISTRY, else public npm
+"$W" pkg @acme/agent-framework@1.2.0-rc.3           # exact version
+WIN_NPM_REGISTRY=<Azure Artifacts npm feed URL> "$W" pkg @acme/agent-framework@beta   # Azure Artifacts (az token)
+WIN_NPM_REGISTRY=https://npm.pkg.github.com "$W" pkg @<owner>/agent-framework@1.0.0   # GitHub Packages (gh auth)
+"$W" kiro agent                                     # pkg already staged it in Y:\fw-src
 ```
 
 Kiro scenarios (`ps/kiro-repro.ps1`), each in a fresh git repo with your framework installed plus a capture hook: `agent` (3 shell commands with `--agent $WIN_AGENT`), `nodeversion`, `default` (no `--agent`), `subdir` (run from `src\app`), `hooktimeout` (gate wrapped in an 8 s sleep, 2 s timeout), `hookcrash` (hook exits 1), `exit2` (hook exits 2), `parent` (records the process chain that launched the hook), `fix` (gate + `; exit $LASTEXITCODE`, 30 s timeout). Each one writes `~/winshare/winrepro/out/<s>-run.jsonl` (stream-json), `<s>-kiro.log` (Kiro debug slice), `<s>-capture.jsonl` (every preToolUse payload) and `<s>-agent.json` (the agent config used).
 
 ## Visibility rules (users call out "0 visibility")
 
-- **Pong before anything else.** If `$W pong <agent>` doesn't print `pong`, nothing downstream means anything. It also prints `agent list`, which proves the workspace agent loaded.
+- **Pong before anything else.** If `"$W" pong <agent>` doesn't print `pong`, nothing downstream means anything. It also prints `agent list`, which proves the workspace agent loaded.
 - **Turn on the CLI's own log.** Kiro: `KIRO_LOG_LEVEL=debug` (set by kiro-repro.ps1), log at `%TEMP%\kiro-log\logs\kiro-chat.log`. Slice it per run by byte offset; `kiro-hook-verdicts.py` turns it into one line per hook: `duration exit_code / Err("command timed out")`, plus `TOOL FAILED/BLOCKED` vs `finished`. That's what proves cause, not the model's self-report. (Its line filter keys on a kiro-cli source location, `agent::agent: 4569`; if a newer kiro-cli prints no HOOK lines, update that string from a fresh log.)
 - **Stream, don't batch.** `kiro` tails `out/repro.log` while it runs, and kiro-repro.ps1 echoes each scenario's STEP verdicts and stderr warnings into it. Arm a monitor on that file for long runs.
 - **Report what you saw at each milestone.** Don't go quiet during setup.
@@ -68,14 +68,14 @@ Kiro scenarios (`ps/kiro-repro.ps1`), each in a fresh git repo with your framewo
 - **Quoting through vmrun + cmd + PowerShell is fragile.** Put logic in .ps1/.cjs files under `Y:` and run them with `-File`, and pass settings in a file (`repro.json`). Avoid inline `-Command` with nested quotes, and avoid `node -e` with quotes inside `Start-Process -ArgumentList` (it silently ran different code and gave a false exit 0). Start-Process also doesn't quote array args, so join them with explicit quotes.
 - **Kiro IdC region:** the profile name `KiroProfile-us-east-1` does not mean the Identity Center region is us-east-1. Check the real region (set `IDC_REGION`); the wrong region gives `InvalidRequestException`. `login` uses `--use-device-flow` without `--license` (with `--license` and no terminal kiro-cli says "No region was given ... leave out --license"), prints a code and URL, and waits; the user allows it in the Mac browser.
 - **The Fusion app can't attach to a VM started by `vmrun start nogui`.** `open -a "VMware Fusion" <vmx>` on the running VM shows nothing. Suspended, the app resumes it in a window, so `show` suspends first (`vmrun start <vmx> gui` on the suspended VM fails with "Cannot connect to the virtual machine"). The "New features are available" dialog on resume is the hardware-version upgrade offer, and the resume waits until the user clicks OK.
-- **One run at a time per log.** Two runs writing the same `repro.log` (or a killed run's leftovers) produce confusing timestamps. Kill strays with `$W ps -c "Get-Process kiro-cli* | Stop-Process -Force"`.
+- **One run at a time per log.** Two runs writing the same `repro.log` (or a killed run's leftovers) produce confusing timestamps. Kill strays with `"$W" ps -c "Get-Process kiro-cli* | Stop-Process -Force"`.
 - **`kiro-chat.log` restarts per kiro process**, so a byte offset saved before a run can be past the new end, which gives an empty slice. kiro-repro.ps1 resets to 0 when the file shrank.
 - **Reading a log mid-write can yield NUL padding.** `win.sh` strips it with `perl -pe 's/\0//g'`, and deletes (not truncates) `repro.log` before a run.
 - **Model self-reports are chunked and fuzzy** (`STEP1: ran,` fragments). Trust `verdicts` (Kiro's log) over STEP lines.
-- **The VM is often suspended or stopped** between sessions. Run `$W up` first; Windows needs 1 to 3 min after a cold start before guest ops answer.
+- **The VM is often suspended or stopped** between sessions. Run `"$W" up` first; Windows needs 1 to 3 min after a cold start before guest ops answer.
 - **`pong` with no dir warns `failed to set agent '<name>': Internal error`.** Expected: it runs from `%USERPROFILE%`, which has no `.kiro/agents`. It still answers `pong`; pass a repo dir to test the workspace agent.
 - **Check the version `pkg` prints.** Dist-tags move under you (another session can cut a new prerelease minutes after yours), so report the exact version you verified, not "beta". Release channels can change what a dist-tag carries (e.g. `@beta` shipping `-rc.N` builds), so check.
-- **An npm age gate (`min-release-age`) blocks a release younger than the gate** with `ETARGET ... with a date before`, and `NPM_CONFIG_MIN_RELEASE_AGE=0` in the env did not lift it under `pkg`'s temp userconfig. Pass it as a flag: `WIN_NPM_PACK_FLAGS=--min-release-age=0 $W pkg <spec>@<exact version>`. Pin the exact version when you do, so the gate is off only for the build you mean to test.
+- **An npm age gate (`min-release-age`) blocks a release younger than the gate** with `ETARGET ... with a date before`, and `NPM_CONFIG_MIN_RELEASE_AGE=0` in the env did not lift it under `pkg`'s temp userconfig. Pass it as a flag: `WIN_NPM_PACK_FLAGS=--min-release-age=0 "$W" pkg <spec>@<exact version>`. Pin the exact version when you do, so the gate is off only for the build you mean to test.
 - **`pkg` with an Azure Artifacts registry** uses an `az account get-access-token` token in a temp userconfig (deleted after the pack; `~/.npmrc` untouched), so it needs `az login`, not GitHub auth. GitHub Packages uses `gh auth token`; anything else uses `NPM_TOKEN` or your own `~/.npmrc`. The tarball has no node_modules, so `pkg` installs prod deps (Bun, then pnpm, then npm) before syncing.
 - **A leftover global install of the same CLI under an old package name owns its `.cmd` shim**, so a global install from the new package fails `EEXIST`. Uninstall the old package first: `npm uninstall -g <old-package>`.
 - **Parallel runs skew timing.** Windows hooks are slow (PowerShell + Node cold start is 3.5 to 5.6 s), so a second VM workload pushes them over timeouts.
@@ -83,7 +83,7 @@ Kiro scenarios (`ps/kiro-repro.ps1`), each in a fresh git repo with your framewo
 - **Check CI first.** If CI already smokes setup on Windows against the published package (a setup-smoke workflow), read that run before booting the VM; use the VM when you need a repro or Kiro.
 - **Tests written on the Mac break on Windows CI**: hard-coded `/` separators, `\n` vs `\r\n` in output asserts, and `HOME` (Windows uses `USERPROFILE`). Use `path.join`, split on `/\r?\n/`, and `os.homedir()`.
 - **The install ISO** (`~/Downloads/Windows11_Client_arm64_*.iso`, about 8 GB): `create.sh` removes the CD drives from the .vmx after setup, so the ISO can be deleted once `create` prints `ready:`.
-- **Clean up after testing:** `$W down` suspends the VM so it doesn't hold RAM and battery.
+- **Clean up after testing:** `"$W" down` suspends the VM so it doesn't hold RAM and battery.
 
 ## VMware Fusion gotchas (Fusion 26H1, Win11 arm64 build, 2026-11)
 
@@ -109,26 +109,26 @@ Kiro scenarios (`ps/kiro-repro.ps1`), each in a fresh git repo with your framewo
 
 ## Self-update and version smoke without touching the VM's real global install
 
-Stage a private copy and script under `~/winshare/<dir>`, `$W push <dir>`, then run it with `$W ps -c "powershell -NoProfile -ExecutionPolicy Bypass -File Y:\\<dir>\\smoke.ps1"`. There is no `ps -f`: `$W ps -f x.ps1` fails with `Processing -File 'Y:\winrepro\-f' failed because the file does not have a '.ps1' extension`.
+Stage a private copy and script under `~/winshare/<dir>`, `"$W" push <dir>`, then run it with `"$W" ps -c "powershell -NoProfile -ExecutionPolicy Bypass -File Y:\\<dir>\\smoke.ps1"`. There is no `ps -f`: `"$W" ps -f x.ps1` fails with `Processing -File 'Y:\winrepro\-f' failed because the file does not have a '.ps1' extension`.
 
 For self-update A/B (vN vs vN+1), in the .ps1: set `NPM_CONFIG_PREFIX` and `NPM_CONFIG_USERCONFIG` to a temp dir, prepend the prefix to PATH, `npm i -g <package>@<old>`, run `<prefix>\\<cli>.cmd self-update *> su.log`, count `DEP0190` (Node's warning for `spawn` with `shell: true` and an args array), then run self-update again (now the new code) and count again. Write the registry token npmrc into the staged dir from the Mac (`umask 077`) and push it; the script copies it into the VM temp dir and deletes the `Y:` copy and the temp copy, and you delete the Mac copy. A fixed build prints 0 `DEP0190`.
 
 ## Kiro IDE over CDP (the GUI, not kiro-cli)
 
 ```bash
-$W ide install                         # latest Kiro IDE from kiro.dev/downloads, downloaded on the Mac, signature-checked, silent user install
-$W ide up 'C:\Users\Public\kiro-ide-ws' # (re)launch with CDP on 127.0.0.1:9222, forward <VM-IP>:9223 -> it, firewall = Mac only
-$W ide targets                         # page (workbench) + iframe extensionId=kiro.kiroAgent (chat)
-$W ide text [main|chat]                # visible text incl. shadow roots
-$W ide click "Sign in"                 # first button/link with that exact label, main then chat
-$W ide send '<prompt>'                 # type into the chat (ProseMirror) with trusted CDP key input + Enter
-$W ps ide-trust.ps1                    # test VM only: security.workspace.trust.enabled=false (no Restricted Mode)
-$W ps marker.ps1 -Dir 'C:\\...\\ws'      # FIRED/absent for a test hook that writes .hook-fired (-Name to change)
-$W ide shot [file.png]                 # workbench screenshot (default ~/winshare/winrepro/out/ide.png); read it to see the screen
-$W ide eval '<js>' | evalmain '<js>'   # raw JS in chat webview / workbench
+"$W" ide install                         # latest Kiro IDE from kiro.dev/downloads, downloaded on the Mac, signature-checked, silent user install
+"$W" ide up 'C:\Users\Public\kiro-ide-ws' # (re)launch with CDP on 127.0.0.1:9222, forward <VM-IP>:9223 -> it, firewall = Mac only
+"$W" ide targets                         # page (workbench) + iframe extensionId=kiro.kiroAgent (chat)
+"$W" ide text [main|chat]                # visible text incl. shadow roots
+"$W" ide click "Sign in"                 # first button/link with that exact label, main then chat
+"$W" ide send '<prompt>'                 # type into the chat (ProseMirror) with trusted CDP key input + Enter
+"$W" ps ide-trust.ps1                    # test VM only: security.workspace.trust.enabled=false (no Restricted Mode)
+"$W" ps marker.ps1 -Dir 'C:\\...\\ws'      # FIRED/absent for a test hook that writes .hook-fired (-Name to change)
+"$W" ide shot [file.png]                 # workbench screenshot (default ~/winshare/winrepro/out/ide.png); read it to see the screen
+"$W" ide eval '<js>' | evalmain '<js>'   # raw JS in chat webview / workbench
 ```
 
-A VM started by `vmrun`/`win.sh up` runs **windowless** (no Fusion window), so the user sees nothing: run `$W show` (suspends, then resumes in a Fusion window) before any step that needs them in the VM. First run: `ide click "Sign in"` opens the VM's browser at app.kiro.dev with `redirect_uri=localhost:3128` **inside the VM**, so the USER finishes the login there (`IDC_URL` start URL, region `IDC_REGION`). A new workspace opens in Restricted Mode; run `ps ide-trust.ps1` once so no workspace opens restricted.
+A VM started by `vmrun`/`win.sh up` runs **windowless** (no Fusion window), so the user sees nothing: run `"$W" show` (suspends, then resumes in a Fusion window) before any step that needs them in the VM. First run: `ide click "Sign in"` opens the VM's browser at app.kiro.dev with `redirect_uri=localhost:3128` **inside the VM**, so the USER finishes the login there (`IDC_URL` start URL, region `IDC_REGION`). A new workspace opens in Restricted Mode; run `ps ide-trust.ps1` once so no workspace opens restricted.
 
 Friction mined (Kiro IDE 1.2.4 win32-arm64, Electron 44):
 - **Chromium binds the debug port to 127.0.0.1 only** (`--remote-debugging-address` is ignored outside headless). Expose it with `netsh interface portproxy` (needs the `iphlpsvc` service running) plus a firewall rule scoped to the Mac's address on the VM network, as SYSTEM (`ide-port.ps1`; win.sh passes the Mac address). Never open it to any address: CDP is full remote code execution.
@@ -151,7 +151,7 @@ Friction mined (Kiro IDE 1.2.4 win32-arm64, Electron 44):
 | Installed gate `node <gate-script>` (timeout 5000) | `exit_code: 1` (3/3) | all 3 raw commands ran |
 | Gate under load | `Err("command timed out after 5000 ms")` | command ran (timeouts fail open) |
 | `<gate>; exit $LASTEXITCODE`, timeout 30000 | `exit_code: 2` (3/3, one took 5.62 s) | 3/3 blocked; also blocks on macOS |
-| Published fixed build (`$W pkg`), fresh install | `exit_code: 2` (3/3, 2.5 to 3.3 s) | 3/3 blocked |
+| Published fixed build (`"$W" pkg`), fresh install | `exit_code: 2` (3/3, 2.5 to 3.3 s) | 3/3 blocked |
 
 Release-cut gotchas seen while shipping that fix:
 - Pushing two tags back to back queues both publish runs in one concurrency group; the rc run came back `cancelled`. Check `gh run list --workflow "<publish workflow>"` and `gh run rerun <id>` (the tag still matches package.json), then confirm with `npm view <pkg> dist-tags --registry <registry>`.
